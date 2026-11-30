@@ -88,17 +88,145 @@
       throw error;
     } finally { clearTimeout(timeout); }
   }
+  // Venue editorial descriptions and historical reference schedules from Tiger Hospitality.
+  // Spring 2026 schedules are NOT used to determine current opening status.
+  const diningBase = 'https://towson.mydininghub.com/en/';
+  const hoursReference = 'https://images.elevate-dxp.com/adobe/assets/urn%3Aaaid%3Aaem%3A8cc1699b-d759-41a4-bced-51e8f51a60c1/original/as/spring26-standard-hops-flyer--1-.pdf';
+  const diningEntries = [
+  [
+    "7720 Café",
+    "Sandwiches, burgers, salads and coffee for a quick break in the Administration Building.",
+    "Administration Building",
+    "7720-cafe",
+    [
+      "Mon–Fri: 7:30 AM–2 PM",
+      "Sat–Sun: Closed"
+    ]
+  ],
+  [
+    "Chick-fil-A",
+    "Chicken sandwiches, nuggets, wraps and breakfast options.",
+    "University Union · 2nd floor",
+    "chick-fil-a",
+    []
+  ],
+  [
+    "Bento Sushi",
+    "Prepared sushi rolls and Asian-inspired meals for lunch or a quick campus bite.",
+    "University Union · 2nd floor",
+    "bento-sushi",
+    [
+      "Mon–Fri: 11 AM–7 PM",
+      "Sat: Closed",
+      "Sun: 2–8 PM"
+    ]
+  ],
+  [
+    "Den by Denny's",
+    "All-day breakfast, burgers, sandwiches, burritos and milkshakes for a casual meal or late-night stop.",
+    "University Union · 1st floor",
+    "the-den-at-paws",
+    [
+      "Mon–Thu: 11 AM–10:30 PM",
+      "Fri: 11 AM–11:30 PM",
+      "Sat: 5–11:30 PM",
+      "Sun: 5–10:30 PM"
+    ]
+  ],
+  [
+    "Dunkin' Donuts",
+    "Coffee, espresso drinks, donuts and breakfast sandwiches for a study break or a quick morning meal.",
+    "University Union · 2nd floor",
+    "dunkin-donuts",
+    [
+      "Mon–Thu: 7:30 AM–5 PM",
+      "Fri: 7:30 AM–3 PM",
+      "Sat–Sun: 9 AM–2 PM"
+    ]
+  ],
+  [
+    "Einstein Bros Bagels",
+    "Fresh bagels, spreads, breakfast sandwiches and coffee in West Village Commons.",
+    "West Village Commons",
+    "einstein-bros-bagels",
+    [
+      "Mon–Thu: 7:30 AM–4 PM",
+      "Fri: 7:30 AM–3 PM",
+      "Sat–Sun: 9 AM–2 PM"
+    ]
+  ],
+  [
+    "Fun-O-Kake",
+    "A rotating Community Kitchen vendor featuring creative funnel-cake desserts and fried chicken. Confirm the current vendor before visiting.",
+    "University Union · Community Kitchen",
+    "",
+    []
+  ],
+  [
+    "Halal Shack",
+    "Build Mediterranean and Middle Eastern-inspired bowls or naanadillas with chicken, falafel, toppings and sauces.",
+    "University Union · 2nd floor",
+    "the-halal-shack",
+    [
+      "Mon–Thu: 11 AM–8 PM",
+      "Fri: 11 AM–6 PM",
+      "Sat–Sun: Closed"
+    ]
+  ],
+  [
+    "Panda Express",
+    "American Chinese dishes including orange chicken, beef, rice and noodles, served in customizable bowls and plates.",
+    "West Village Commons",
+    "panda-express",
+    [
+      "Mon–Thu: 11 AM–10:30 PM",
+      "Fri: 11 AM–11 PM",
+      "Sat: 4:30–11 PM",
+      "Sun: 4:30–10:30 PM"
+    ]
+  ],
+  [
+    "SNAP Custom Pizza",
+    "Freshly prepared customizable pizzas with classic and creative toppings.",
+    "University Union · 2nd floor",
+    "snap-pizza",
+    [
+      "Mon–Thu: 11 AM–7 PM",
+      "Fri: 11 AM–4 PM",
+      "Sat–Sun: Closed"
+    ]
+  ],
+  [
+    "Village Bites",
+    "Smoothies, flatbreads, wraps and snack-style meals at West Village Commons.",
+    "West Village Commons",
+    "village-bites",
+    [
+      "Mon–Thu: 11 AM–7 PM",
+      "Fri: 11 AM–5 PM",
+      "Sat–Sun: Closed"
+    ]
+  ]
+];
+  const diningKey = name => String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const diningMetadata = new Map(diningEntries.map(([name, summary, location, slug, referenceHours]) =>
+    [diningKey(name), { summary, location, officialUrl: diningBase + (slug ? 'location/' + slug : 'locations'), referenceHours }]));
+  [['The Halal Shack','Halal Shack'],['The Den by Denny’s',"Den by Denny's"],['The Den @ PAWS',"Den by Denny's"],['Dunkin',"Dunkin' Donuts"],['Snap Pizza','SNAP Custom Pizza'],['Funokake Friedchicken','Fun-O-Kake']].forEach(([alias,name]) => diningMetadata.set(diningKey(alias),diningMetadata.get(diningKey(name))));
+  function getDiningMetadata(name) { return diningMetadata.get(diningKey(name)) || null; }
+
   function normalizeApiVenue(item) {
     const category = item.category?.name || 'Dining';
+    const metadata = getDiningMetadata(item.name);
     const icons = { American: '🍔', Asian: '🍜', Pizza: '🍕', Cafe: '☕', Healthy: '🥗', Dessert: '🧁', Sandwiches: '🥙' };
     return {
       id: item.id, name: item.name, category, emoji: icons[category] || '🍽️',
       rating: item.avgRating ?? 0, reviews: item.reviewCount ?? 0,
       open: Boolean(item.openStatus?.isOpen),
-      hoursKnown: item.openStatus?.hoursKnown !== false,
+      hoursKnown: Boolean(item.openStatus) && item.openStatus?.hoursKnown !== false,
       menu: Array.isArray(item.matchedMenuItems) ? item.matchedMenuItems : [],
-      tags: item.location ? [item.location] : [category],
-      summary: item.description || 'Explore this campus dining destination.',
+      tags: metadata ? [metadata.location] : item.location ? [item.location] : [category],
+      summary: metadata?.summary || item.description || 'Explore this campus dining destination.',
+      diningInfo: metadata,
       colors: ['#f2dcb4', '#d3a26a'], thumbnailUrl: item.thumbnailUrl
     };
   }
@@ -252,11 +380,15 @@
     if (!target) return;
     const items = live ? (detail?.menu?.items || []) : venue.menu.map((name, i) => ({ id: i, name, price: null }));
     const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    const hoursHtml = live && detail?.openStatus?.hoursKnown === false
-      ? '<section class="venue-more-info"><h3>Opening hours</h3><p>Hours not added yet.</p></section>'
-      : live && Array.isArray(detail?.hours) ?
-      '<section class="venue-more-info"><h3>Opening hours</h3><div class="hours-table">' + detail.hours.map(day => '<div><span>' + days[day.dayOfWeek] + '</span><strong>' + (day.isClosed ? 'Closed' : (day.periods || []).map(period => escape(period.opensAt) + '–' + escape(period.closesAt)).join(', ')) + '</strong></div>').join('') + '</div></section>' : '';
-    const locationHtml = live && detail?.location ? '<p class="venue-location">⌖ ' + escape(detail.location) + '</p>' : '';
+    const metadata = live ? getDiningMetadata(venue?.name) : null;
+    const official = metadata ? '<a class="official-hours-link" href="' + escape(metadata.officialUrl) + '" target="_blank" rel="noopener noreferrer">Check current hours on Tiger Hospitality ↗</a>' : '';
+    const hasHours = live && detail?.openStatus?.hoursKnown !== false && Array.isArray(detail?.hours) && detail.hours.length > 0;
+    const reference = metadata?.referenceHours?.length ? '<p class="hours-reference-label">Spring 2026 published schedule (historical reference; not confirmed for this semester).</p><ul class="reference-hours">' + metadata.referenceHours.map(row => '<li>' + escape(row) + '</li>').join('') + '</ul><a class="hours-source" href="' + escape(hoursReference) + '" target="_blank" rel="noopener noreferrer">Source: Tiger Hospitality spring schedule ↗</a>' : '';
+    const hoursHtml = live ? '<section class="venue-more-info"><h3>Opening hours</h3>' +
+      (hasHours ? '<div class="hours-table">' + detail.hours.map(day => '<div><span>' + days[day.dayOfWeek] + '</span><strong>' + (day.isClosed ? 'Closed' : (day.periods || []).map(period => escape(period.opensAt) + '–' + escape(period.closesAt)).join(', ')) + '</strong></div>').join('') + '</div><p class="hours-reference-label">Database schedule; holiday hours may differ.</p>' : '<p class="hours-reference-label">Current schedule not confirmed. Check the official dining page before visiting.</p>' + reference) +
+      official + '</section>' : '';
+    const location = metadata?.location || detail?.location;
+    const locationHtml = live && location ? '<p class="venue-location">⌖ ' + escape(location) + '</p>' : '';
     target.innerHTML = '<div class="panel-heading"><div><h3>On the menu</h3><p>Explore what this venue serves.</p>' + locationHtml + '</div></div>' +
       (items.length ? renderMenuGroups(items) : '<p class="review-muted">No menu items have been added yet.</p>') +
       '<p class="menu-notice">' + escape(live ? (detail?.menu?.notice || 'Menus and prices may change. Verify at the venue.') : 'Illustrative menu only — not verified campus food or pricing.') + '</p>' + hoursHtml;
@@ -470,5 +602,5 @@
   }
   const experience = { init, connect, searchDirectory, show, updateMode, message, normalizeApiVenue, get live() { return live; }, set onDataChanged(fn) { onDataChanged = fn; }, get configured() { return Boolean(configuredBase); } };
   root.CubReviewExperience = experience;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { normalizeApiVenue, ratingWords, formatMenuPrice, groupMenuItems, renderMenuGroups };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { normalizeApiVenue, ratingWords, formatMenuPrice, groupMenuItems, renderMenuGroups, getDiningMetadata };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { normalizeApiVenue, ratingWords } = require('../review-experience.js');
+const { normalizeApiVenue, ratingWords, getDiningMetadata } = require('../review-experience.js');
 
 test('transforms a real API venue response for the browse cards', () => {
   const venue = normalizeApiVenue({
@@ -39,4 +39,17 @@ test('review UI supports 1-5 ratings and explicit workflows', () => {
   }
   assert.match(script, /credentials: 'include'/);
   assert.match(script, /confirm\('Delete your review/);
+});
+
+test('campus metadata covers all eleven venues without inventing open status', () => {
+  for (const name of ['7720 Café','Chick-fil-A','Bento Sushi',"Den by Denny's","Dunkin' Donuts",'Einstein Bros Bagels','Fun-O-Kake','Halal Shack','Panda Express','SNAP Custom Pizza','Village Bites']) {
+    const venue = normalizeApiVenue({ name, openStatus: { hoursKnown: false, isOpen: false } });
+    assert.ok(venue.diningInfo.officialUrl.startsWith('https://towson.mydininghub.com/'));
+    assert.ok(venue.summary.length > 30);
+    assert.equal(venue.hoursKnown, false);
+    assert.equal(venue.open, false);
+  }
+  assert.equal(getDiningMetadata('Unknown venue'), null);
+  assert.equal(getDiningMetadata('Fun-O-Kake').referenceHours.length, 0);
+  assert.equal(getDiningMetadata('The Halal Shack'), getDiningMetadata('Halal Shack'));
 });

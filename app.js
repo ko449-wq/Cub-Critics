@@ -192,6 +192,8 @@ function init() {
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    const openLabel = $("open-filter-label");
+    if (openLabel) openLabel.textContent = liveSource ? "Open now" : "Sample open";
     $("saved-only").classList.toggle("active", filters.savedOnly);
     $("saved-only").setAttribute("aria-pressed", String(filters.savedOnly));
     $("saved-count").textContent = String(saved.size);
@@ -203,15 +205,18 @@ function init() {
       const isSaved = saved.has(venue.id);
       const countLabel = liveSource ? 'verified in database' : 'fictional';
       const brand = liveSource ? getVenueBrand(venue.name) : null;
+      const info = liveSource ? venue.diningInfo : null;
       return '<article class="venue-card" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + brandStyle(brand) + '">' +
         '<div class="card-art' + (brand ? ' venue-brand-art' : '') + '"><span class="card-top-tag">' + (liveSource ? '✦ CAMPUS VENUE' : '✦ CONCEPT VENUE') + '</span>' +
         venueArtwork(venue, brand, 'food-emoji') +
         '<button class="save-button' + (isSaved ? ' is-saved' : '') + '" type="button" data-save="' + venue.id + '" aria-pressed="' + isSaved + '" aria-label="' + (isSaved ? 'Remove ' : 'Save ') + escapeHtml(venue.name) + (isSaved ? ' from saved venues' : ' to saved venues') + '">' +
         (isSaved ? '♥' : '♡') + '</button></div>' +
         '<div class="card-body"><div class="card-topline"><span class="card-category">' + escapeHtml(venue.category) + '</span>' +
-        '<span class="hours-status' + (venue.open ? ' open' : '') + '"><span class="status-dot"></span>' + (liveSource ? (venue.hoursKnown === false ? 'Hours not added' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
+        '<span class="hours-status' + (venue.open ? ' open' : '') + '"><span class="status-dot"></span>' + (liveSource ? (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
         '<h3>' + escapeHtml(venue.name) + '</h3><p class="card-desc">' + escapeHtml(venue.summary) + '</p>' +
         '<div class="card-tags">' + venue.tags.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
+        (info ? '<div class="venue-quick-hours"><span aria-hidden="true">◷</span><a href="' + escapeHtml(info.officialUrl) + '" target="_blank" rel="noopener noreferrer">Official hours ↗</a>' +
+          (venue.hoursKnown === false && info.referenceHours.length ? '<small>Past schedule available in menu &amp; details</small>' : '') + '</div>' : '') +
         '<div class="card-bottom"><button type="button" class="card-rating" data-venue="' + venue.id + '" data-tab="reviews" aria-label="Read reviews for ' + escapeHtml(venue.name) + '"><span class="star" aria-hidden="true">★</span><strong>' + (venue.reviews ? venue.rating.toFixed(1) : 'New') + '</strong><span> (' + venue.reviews + ' ' + countLabel + ')</span></button>' +
         '<div class="card-actions"><button type="button" class="details-button" data-venue="' + venue.id + '" data-tab="menu" aria-label="View menu for ' + escapeHtml(venue.name) + '">Menu ↗</button>' +
         '<button type="button" class="card-review-button" data-venue="' + venue.id + '" data-tab="write" aria-label="Write a review for ' + escapeHtml(venue.name) + '">★ Write review</button></div></div></div></article>';
@@ -228,7 +233,7 @@ function init() {
       venueArtwork(venue, brand, '') + '<span class="dialog-art-label">' + (liveSource ? 'CAMPUS DINING' : 'INTERACTIVE DEMO') + '</span></div>' +
       '<div class="dialog-inner"><span class="section-kicker">' + (liveSource ? 'TOWSON DINING DIRECTORY' : 'CUB CRITICS SAMPLE') + '</span><h2 id="dialog-title">' + escapeHtml(venue.name) + '</h2>' +
       '<p>' + escapeHtml(venue.summary) + '</p><div class="dialog-stats">' +
-      '<span>★ ' + venue.rating.toFixed(1) + ' fictional rating</span><span>' + venue.reviews + ' sample reviews</span><span>' + (liveSource ? (venue.hoursKnown === false ? 'Hours not added' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
+      '<span>★ ' + (venue.reviews ? venue.rating.toFixed(1) : 'Not yet rated') + (liveSource ? '' : ' fictional rating') + '</span><span>' + venue.reviews + (liveSource ? ' reviews' : ' sample reviews') + '</span><span>' + (liveSource ? (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
       '<div class="dialog-heading-row"><h3>What’s on the sample menu?</h3>' +
       '<button class="dialog-save' + (isSaved ? ' is-saved' : '') + '" data-save="' + venue.id + '" type="button" aria-pressed="' + isSaved + '">' +
       (isSaved ? '♥ Saved' : '♡ Save venue') + '</button></div>' +

@@ -277,3 +277,38 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
   .christmas-greeting { font-size:11px; }
   .christmas-edition .hero-content { padding-top:48px; }
 }
+
+/* Final showcase: compact cards, useful details, and lightweight finite animations. */
+.venue-quick-hours { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:10px 0 14px; color:#52645e; font-size:12px; font-weight:700; }
+.venue-quick-hours a,.official-hours-link,.hours-source { color:#176447; text-decoration:underline; text-underline-offset:3px; font-weight:750; }
+.venue-quick-hours small { display:block; width:100%; color:#65746b; font-weight:500; font-size:11px; }
+.venue-more-info .official-hours-link { display:inline-block; margin-top:12px; }
+.hours-reference-label { font-size:12px; color:#52645e; line-height:1.6; }
+.reference-hours { list-style:none; padding:0; margin:10px 0; display:grid; gap:5px; }
+.reference-hours li { background:#f0f5ec; border-radius:6px; padding:8px 10px; font-size:12px; color:#25463a; }
+.hours-source { font-size:11px; }
+.venue-card .card-desc { min-height:0; }
+.venue-card .card-tags { margin-bottom:4px; }
+.venue-card .card-bottom { margin-top:auto; }
+.venue-card .card-rating { margin-bottom:10px; }
+.venue-card .card-art { height:170px; }
+.venue-card .card-body { padding:20px; }
+.christmas-edition .venue-card { border:1px solid #dce5d9; border-top:4px solid var(--festive-edge); box-shadow:0 6px 18px #1b3d2b0e; }
+.christmas-edition .venue-card:hover { box-shadow:0 16px 30px #1b3d2b22; }
+@keyframes cc-arrive { from { opacity:.45; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+@keyframes cc-ornament { 0%,100% { opacity:1; } 50% { opacity:.55; } }
+@keyframes cc-tree-sway { 0%,100% { transform:rotate(0); } 50% { transform:rotate(2deg); } }
+@keyframes cc-snow-drift { from { background-position:15px 7px,49px 28px,27px 13px; } to { background-position:35px 120px,67px 199px,35px 110px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .christmas-lights i { animation:cc-ornament 2s ease-in-out 2; }
+  .christmas-lights i:nth-child(3n) { animation-delay:.3s; }
+  .christmas-tree { transform-origin:50% 87%; animation:cc-tree-sway 3s ease-in-out 1; }
+  .christmas-snow { animation:cc-snow-drift 4s linear 1; }
+  .hero-content { animation:cc-arrive .45s ease-out both; }
+  .venue-card .save-button { transition:transform .18s ease,background .18s ease; }
+  .venue-card .save-button:active { transform:scale(.88); }
+  .venue-card .save-button.is-saved { color:#ac233b; }
+  .venue-brand-logo { transition:opacity .2s ease; }
+}
+@media (prefers-reduced-motion:reduce) { .christmas-lights i,.christmas-tree,.christmas-snow,.hero-content { animation:none!important; } }
+@media(max-width:580px) { .venue-card .card-art { height:165px; } .venue-card .card-body { padding:17px; } }
