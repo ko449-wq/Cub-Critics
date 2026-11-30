@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "mkdir -p dist && cp index.html styles.css review-experience.css app.js review-experience.js dist/",
+  "outputDirectory": "dist"
+}
