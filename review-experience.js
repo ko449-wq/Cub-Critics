@@ -123,16 +123,28 @@
     if (error) unavailable = true;
     const node = $('data-mode');
     if (node) {
-      node.textContent = error ? 'API unavailable · check configuration' : live ? 'Live database connected' : 'Interactive demo · saved in this browser';
-      node.classList.toggle('is-live', live);
-      node.classList.toggle('is-error', Boolean(error));
+      node.textContent = unavailable ? 'Live directory unavailable · sample data' : live ? 'Live database connected' : configuredBase ? 'Connecting to campus dining…' : 'Interactive demo · saved in this browser';
+      node.classList.toggle('is-live', live && !unavailable);
+      node.classList.toggle('is-error', unavailable);
     }
     const account = $('account-action');
     if (account) account.textContent = live ? (user ? 'Sign out · ' + user.username : 'Log in / Join') : 'Demo student';
     const note = $('live-note');
-    if (note) note.textContent = live
-      ? 'The venue directory and review actions are connected to the Cub Critics API. Reviews are stored in PostgreSQL.'
-      : 'Demo mode: practice writing and editing a review. Your draft review is stored only in this browser, not in PostgreSQL.';
+    if (note) note.textContent = unavailable
+      ? 'Live campus data is temporarily unavailable. Displayed sample venues and reviews are fictional; review submissions are disabled.'
+      : live
+        ? 'The venue directory and review actions are connected to the Cub Critics API. Reviews are stored in PostgreSQL. Menus, prices and hours may change.'
+        : configuredBase
+          ? 'Connecting to the campus dining directory. Sample venues and reviews are illustrative until the live database connects.'
+          : 'Demo mode: all sample venues and reviews are fictional. Draft reviews are stored only in this browser, not in PostgreSQL.';
+    const heroNote = $('hero-data-note');
+    if (heroNote) heroNote.textContent = unavailable
+      ? 'Live campus data is temporarily unavailable. Sample venues and reviews are illustrative only.'
+      : live
+        ? 'Live campus dining directory. Explore venues, read student reviews and share your experience.'
+        : configuredBase
+          ? 'Made for Towson students. Connecting to the campus dining directory.'
+          : 'Interactive demo: sample venues and reviews are fictional.';
   }
   function renderStars(rating) {
     const n = Math.max(0, Math.min(5, Number(rating) || 0));

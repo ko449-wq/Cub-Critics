@@ -82,8 +82,12 @@ test("page exposes every required interactive control", () => {
   for (const id of requiredIds) {
     assert.match(html, new RegExp('id="' + id + '"'), "Missing interactive element " + id);
   }
-  assert.match(html, /DEMO DATA ONLY/);
-  assert.match(html, /All nine venues.*fictional/);
+  assert.doesNotMatch(html, /DEMO DATA ONLY/);
+  assert.match(html, /id="data-mode"/);
+  assert.match(html, /id="live-note"/);
+  assert.match(html, /Sample venues and reviews are illustrative/);
+  assert.match(html, /FROM IDEA TO DEPLOYMENT/);
+  assert.match(html, /Deployed prototype/);
 });
 
 test("styles cover card components, action buttons, and responsive navigation", () => {
