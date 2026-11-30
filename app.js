@@ -18,6 +18,112 @@ const storageKey = "cub-critics-saved-venues-v1";
 const initialFilters = () => ({ query: "", category: "All", sort: "rating", openOnly: false, savedOnly: false });
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
+
+/* Campus venue identity, matched by normalized name rather than database ID.
+   External logo images are optional; names remain visible if loading fails.
+   Local campus concepts use plain text, not invented official trademarks. */
+const venueBrandEntries = [
+  [
+    "7720 Café",
+    "7720 Café",
+    "#e9dcc7",
+    "#58412c",
+    ""
+  ],
+  [
+    "Chick-fil-A",
+    "Chick-fil-A",
+    "#fce8e9",
+    "#d31338",
+    "https://www.pngfind.com/pngs/m/42-420575_chick-fil-a-logo-hd-png-download.png"
+  ],
+  [
+    "Bento Sushi",
+    "Bento Sushi",
+    "#e7efdf",
+    "#202420",
+    "https://s3-media0.fl.yelpcdn.com/bphoto/RUv8h5W5stkIiPJyHSRI4g/1000s.jpg"
+  ],
+  [
+    "Den by Denny's",
+    "The Den by Denny’s",
+    "#f5e1d8",
+    "#a82e20",
+    "https://platform.eater.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/15268798/the-den-dennys.0.0.1506985654.jpg?crop=12.513904338154%2C0%2C74.972191323693%2C100&quality=90&strip=all"
+  ],
+  [
+    "Dunkin' Donuts",
+    "Dunkin’",
+    "#fce9d5",
+    "#ce5900",
+    "https://toppng.com/uploads/preview/dunkin-donuts-logo-vector-11573840232nyy0ki7ons.png"
+  ],
+  [
+    "Einstein Bros Bagels",
+    "Einstein Bros. Bagels",
+    "#f9e6b0",
+    "#59401f",
+    "https://cdn.uc.assets.prezly.com/a98b9493-b9b9-4919-9cd8-ed946164c8d9/"
+  ],
+  [
+    "Fun-O-Kake",
+    "Fun-O-Kake",
+    "#f4e0ea",
+    "#a12855",
+    ""
+  ],
+  [
+    "Halal Shack",
+    "The Halal Shack",
+    "#ffe9a5",
+    "#222222",
+    "https://images-prd.sodexomyway.net/web/en-us/media/halal%20shack_tcm17-34060.png"
+  ],
+  [
+    "Panda Express",
+    "Panda Express",
+    "#f7dedb",
+    "#a82226",
+    "https://cdn.cookielaw.org/logos/fbcad385-5bbd-48ba-97d4-e5bcabcd10b9/019b5b66-69d4-7520-bb92-7fd7866b0217/f80661f7-58c6-4d4e-851e-ec056a649851/1200px-Panda_Express_logo.svg.png"
+  ],
+  [
+    "SNAP Custom Pizza",
+    "SNAP Custom Pizza",
+    "#f5e0d8",
+    "#a63424",
+    "https://img.cdn4dd.com/cdn-cgi/image/fit%3Dcontain%2Cwidth%3D1200%2Cheight%3D672%2Cformat%3Dauto/https%3A/doordash-static.s3.amazonaws.com/media/restaurant/cover_square/dfc5ccaa-eb04-493b-ac28-c6a5fa42aabe.png"
+  ],
+  [
+    "Village Bites",
+    "Village Bites",
+    "#e4eddd",
+    "#335d3b",
+    ""
+  ]
+];
+const brandKey = name => String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const venueBrands = new Map(venueBrandEntries.map(([name, label, bg, ink, logo]) => [brandKey(name), { label, bg, ink, logo }]));
+[
+  ["The Den by Denny's", "Den by Denny's"],
+  ["Dunkin", "Dunkin' Donuts"],
+  ["The Halal Shack", "Halal Shack"],
+  ["Snap Pizza", "SNAP Custom Pizza"],
+  ["Fun-O-Kakes", "Fun-O-Kake"]
+].forEach(([alias, name]) => venueBrands.set(brandKey(alias), venueBrands.get(brandKey(name))));
+function getVenueBrand(name) {
+  return venueBrands.get(brandKey(name));
+}
+function brandStyle(brand) {
+  return brand ? ';--venue-brand-bg:' + brand.bg + ';--venue-brand-ink:' + brand.ink : '';
+}
+function venueArtwork(venue, brand, fallbackClass) {
+  if (!brand) return '<span' + (fallbackClass ? ' class="' + fallbackClass + '"' : '') + ' aria-hidden="true">' + escapeHtml(venue.emoji) + '</span>';
+  return '<div class="venue-brand-mark" aria-hidden="true"><span class="venue-brand-name">' +
+    escapeHtml(brand.label) + '</span>' +
+    (brand.logo ? '<img class="venue-brand-logo" src="' + escapeHtml(brand.logo) +
+      '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</div>';
+}
+
 function filterVenues(venues, filters, saved = new Set()) {
   const query = (filters.query || "").toLowerCase().trim().replace(/\s+/g, " ");
   const words = query.split(" ").filter(Boolean);
@@ -47,6 +153,12 @@ function init() {
   const $ = id => document.getElementById(id);
   const grid = $("venue-grid");
   if (!grid) return;
+  // Capture image load events before rendering; failed images stay transparent.
+  document.addEventListener('load', event => {
+    if (event.target.classList?.contains('venue-brand-logo') && event.target.naturalWidth > 0) {
+      event.target.classList.add('is-loaded');
+    }
+  }, true);
   const filters = initialFilters();
   const saved = loadSaved();
   let activeVenues = sampleVenues;
@@ -90,9 +202,10 @@ function init() {
     grid.innerHTML = matches.map(venue => {
       const isSaved = saved.has(venue.id);
       const countLabel = liveSource ? 'verified in database' : 'fictional';
-      return '<article class="venue-card" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + '">' +
-        '<div class="card-art"><span class="card-top-tag">' + (liveSource ? '✦ CAMPUS VENUE' : '✦ CONCEPT VENUE') + '</span>' +
-        '<span class="food-emoji" aria-hidden="true">' + venue.emoji + '</span>' +
+      const brand = liveSource ? getVenueBrand(venue.name) : null;
+      return '<article class="venue-card" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + brandStyle(brand) + '">' +
+        '<div class="card-art' + (brand ? ' venue-brand-art' : '') + '"><span class="card-top-tag">' + (liveSource ? '✦ CAMPUS VENUE' : '✦ CONCEPT VENUE') + '</span>' +
+        venueArtwork(venue, brand, 'food-emoji') +
         '<button class="save-button' + (isSaved ? ' is-saved' : '') + '" type="button" data-save="' + venue.id + '" aria-pressed="' + isSaved + '" aria-label="' + (isSaved ? 'Remove ' : 'Save ') + escapeHtml(venue.name) + (isSaved ? ' from saved venues' : ' to saved venues') + '">' +
         (isSaved ? '♥' : '♡') + '</button></div>' +
         '<div class="card-body"><div class="card-topline"><span class="card-category">' + escapeHtml(venue.category) + '</span>' +
@@ -109,9 +222,10 @@ function init() {
     if (!venue) return;
     lastDialogTrigger = trigger || document.activeElement;
     const isSaved = saved.has(venue.id);
+    const brand = liveSource ? getVenueBrand(venue.name) : null;
     $("dialog-content").innerHTML =
-      '<div class="dialog-art" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + '">' +
-      '<span aria-hidden="true">' + venue.emoji + '</span><span class="dialog-art-label">' + (liveSource ? 'CAMPUS DINING' : 'INTERACTIVE DEMO') + '</span></div>' +
+      '<div class="dialog-art' + (brand ? ' venue-brand-art' : '') + '" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + brandStyle(brand) + '">' +
+      venueArtwork(venue, brand, '') + '<span class="dialog-art-label">' + (liveSource ? 'CAMPUS DINING' : 'INTERACTIVE DEMO') + '</span></div>' +
       '<div class="dialog-inner"><span class="section-kicker">' + (liveSource ? 'TOWSON DINING DIRECTORY' : 'CUB CRITICS SAMPLE') + '</span><h2 id="dialog-title">' + escapeHtml(venue.name) + '</h2>' +
       '<p>' + escapeHtml(venue.summary) + '</p><div class="dialog-stats">' +
       '<span>★ ' + venue.rating.toFixed(1) + ' fictional rating</span><span>' + venue.reviews + ' sample reviews</span><span>' + (liveSource ? (venue.hoursKnown === false ? 'Hours not added' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
@@ -264,5 +378,5 @@ if (typeof document !== "undefined") {
   else init();
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml };
+  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork };
 }
