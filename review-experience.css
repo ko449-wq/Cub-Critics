@@ -298,12 +298,12 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 @keyframes cc-arrive { from { opacity:.45; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
 @keyframes cc-ornament { 0%,100% { opacity:1; } 50% { opacity:.55; } }
 @keyframes cc-tree-sway { 0%,100% { transform:rotate(0); } 50% { transform:rotate(2deg); } }
-@keyframes cc-snow-drift { from { background-position:15px 7px,49px 28px,27px 13px; } to { background-position:35px 120px,67px 199px,35px 110px; } }
+@keyframes cc-snow-drift { from { background-position:15px 7px,49px 28px,27px 13px; } to { background-position:15px 120px,49px 199px,27px 110px; } }
 @media (prefers-reduced-motion:no-preference) {
-  .christmas-lights i { animation:cc-ornament 2s ease-in-out 2; }
+  .christmas-lights i { animation:cc-ornament 2.8s ease-in-out infinite; }
   .christmas-lights i:nth-child(3n) { animation-delay:.3s; }
-  .christmas-tree { transform-origin:50% 87%; animation:cc-tree-sway 3s ease-in-out 1; }
-  .christmas-snow { animation:cc-snow-drift 4s linear 1; }
+  .christmas-tree { transform-origin:50% 87%; animation:cc-tree-sway 4s ease-in-out infinite; }
+  .christmas-snow { animation:cc-snow-drift 12s linear infinite; }
   .hero-content { animation:cc-arrive .45s ease-out both; }
   .venue-card .save-button { transition:transform .18s ease,background .18s ease; }
   .venue-card .save-button:active { transform:scale(.88); }
