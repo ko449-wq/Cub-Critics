@@ -2,5 +2,8 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "mkdir -p dist && cp index.html styles.css review-experience.css app.js review-experience.js dist/ && cp -r images dist/",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://cub-critics-production.up.railway.app/api/:path*" }
+  ]
 }
