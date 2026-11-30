@@ -112,3 +112,16 @@ button.card-rating { border: 0; background: transparent; padding: 6px 0; color: 
 button.card-rating:hover strong, button.card-rating:hover span:last-child { text-decoration: underline; }
 button.card-rating:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 4px; }
 .review-form-area { scroll-margin-top: 20px; }
+
+
+/* Restaurant identity: use a contained logo with a readable text fallback.
+   Keep venue actions and tags above the artwork. */
+.venue-brand-art { background: var(--venue-brand-bg, #f6f1e8); }
+.venue-brand-art::before, .venue-brand-art::after { opacity: .32; }
+.venue-brand-mark { position: relative; z-index: 1; display: grid; place-items: center; width: min(75%, 250px); height: 68%; margin-top: 14px; border-radius: 13px; overflow: hidden; background: #fff; box-shadow: 0 5px 18px #1e272014; }
+.venue-brand-name { display: block; max-width: 100%; padding: 10px 13px; color: var(--venue-brand-ink, #333); font: 800 clamp(19px, 2.3vw, 29px)/1.1 'Outfit', system-ui, sans-serif; text-align: center; overflow-wrap: anywhere; }
+.venue-brand-logo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 8px 14px; object-fit: contain; background: #fff; opacity: 0; }
+.venue-brand-logo.is-loaded { opacity: 1; }
+.dialog-art.venue-brand-art .venue-brand-mark { width: min(66%, 285px); height: 67%; margin-top: 24px; }
+.dialog-art .venue-brand-name { font-size: 30px; }
+@media (max-width: 580px) { .venue-brand-name { font-size: 25px; } }
