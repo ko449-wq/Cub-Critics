@@ -1,4 +1,4 @@
-/* Cub Critics — static interactive concept. Venue data, ratings and status are fictional. */
+/* Cub Critics campus dining directory. Sample fixtures are retained for unit tests only. */
 "use strict";
 
 const sampleVenues = [
@@ -222,8 +222,9 @@ function init() {
   }, true);
   const filters = initialFilters();
   const saved = loadSaved();
-  let activeVenues = sampleVenues;
+  let activeVenues = [];
   let liveSource = false;
+  let directoryState = "loading";
   let searchTimer;
   let searchSeq = 0;
   const categoryContainer = $("categories");
@@ -254,30 +255,33 @@ function init() {
       button.setAttribute("aria-pressed", String(active));
     });
     const openLabel = $("open-filter-label");
-    if (openLabel) openLabel.textContent = liveSource ? "Open now" : "Sample open";
+    if (openLabel) openLabel.textContent = "Open now";
     $("saved-only").classList.toggle("active", filters.savedOnly);
     $("saved-only").setAttribute("aria-pressed", String(filters.savedOnly));
     $("saved-count").textContent = String(saved.size);
-    $("result-count").textContent = matches.length + " of " + activeVenues.length + (liveSource ? " campus venues" : " sample venues");
+    $("result-count").textContent = directoryState === "loading" ? "Loading venues…" : directoryState === "error" ? "Venues unavailable" : matches.length + " of " + activeVenues.length + " campus venues";
     $("random-venue").disabled = matches.length === 0;
     grid.hidden = matches.length === 0;
-    $("empty-state").hidden = matches.length > 0;
+    $("empty-state").hidden = directoryState === "loading" || matches.length > 0;
+    $("empty-title").textContent = directoryState === "error" ? "Dining information unavailable" : "No matching venues";
+    $("empty-description").textContent = directoryState === "error" ? "Please try again in a moment." : "Try another keyword or clear your filters.";
+    $("empty-reset").textContent = directoryState === "error" ? "Try again" : "Show all venues";
     grid.innerHTML = matches.map(venue => {
       const isSaved = saved.has(venue.id);
-      const countLabel = liveSource ? 'verified in database' : 'fictional';
+      const countLabel = venue.reviews === 1 ? 'review' : 'reviews';
       const brand = liveSource ? getVenueBrand(venue.name) : null;
       const info = liveSource ? venue.diningInfo : null;
       return '<article class="venue-card" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + brandStyle(brand) + '">' +
-        '<div class="card-art' + (brand ? ' venue-brand-art' : '') + '"><span class="card-top-tag">' + (liveSource ? '✦ CAMPUS VENUE' : '✦ CONCEPT VENUE') + '</span>' +
+        '<div class="card-art' + (brand ? ' venue-brand-art' : '') + '"><span class="card-top-tag">' + '✦ CAMPUS VENUE' + '</span>' +
         venueArtwork(venue, brand, 'food-emoji') +
         '<button class="save-button' + (isSaved ? ' is-saved' : '') + '" type="button" data-save="' + venue.id + '" aria-pressed="' + isSaved + '" aria-label="' + (isSaved ? 'Remove ' : 'Save ') + escapeHtml(venue.name) + (isSaved ? ' from saved venues' : ' to saved venues') + '">' +
         (isSaved ? '♥' : '♡') + '</button></div>' +
         '<div class="card-body"><div class="card-topline"><span class="card-category">' + escapeHtml(venue.category) + '</span>' +
-        '<span class="hours-status' + (venue.open ? ' open' : '') + '"><span class="status-dot"></span>' + (liveSource ? (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
+        '<span class="hours-status' + (venue.open ? ' open' : '') + '"><span class="status-dot"></span>' + (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) + '</span></div>' +
         '<h3>' + escapeHtml(venue.name) + '</h3><p class="card-desc">' + escapeHtml(venue.summary) + '</p>' +
         '<div class="card-tags">' + venue.tags.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
         (info ? '<div class="venue-quick-hours"><span aria-hidden="true">◷</span><a href="' + escapeHtml(info.officialUrl) + '" target="_blank" rel="noopener noreferrer">Official hours ↗</a>' +
-          (venue.hoursKnown === false && info.referenceHours.length ? '<small>Past schedule available in menu &amp; details</small>' : '') + '</div>' : '') +
+          '</div>' : '') +
         '<div class="card-bottom"><button type="button" class="card-rating" data-venue="' + venue.id + '" data-tab="reviews" aria-label="Read reviews for ' + escapeHtml(venue.name) + '"><span class="star" aria-hidden="true">★</span><strong>' + (venue.reviews ? venue.rating.toFixed(1) : 'New') + '</strong><span> (' + venue.reviews + ' ' + countLabel + ')</span></button>' +
         '<div class="card-actions"><button type="button" class="details-button" data-venue="' + venue.id + '" data-tab="menu" aria-label="View menu for ' + escapeHtml(venue.name) + '">Menu ↗</button>' +
         '<button type="button" class="card-review-button" data-venue="' + venue.id + '" data-tab="write" aria-label="Write a review for ' + escapeHtml(venue.name) + '">★ Write review</button></div></div></div></article>';
@@ -291,15 +295,11 @@ function init() {
     const brand = liveSource ? getVenueBrand(venue.name) : null;
     $("dialog-content").innerHTML =
       '<div class="dialog-art' + (brand ? ' venue-brand-art' : '') + '" style="--card-light:' + venue.colors[0] + ';--card-dark:' + venue.colors[1] + brandStyle(brand) + '">' +
-      venueArtwork(venue, brand, '') + '<span class="dialog-art-label">' + (liveSource ? 'CAMPUS DINING' : 'INTERACTIVE DEMO') + '</span></div>' +
-      '<div class="dialog-inner"><span class="section-kicker">' + (liveSource ? 'TOWSON DINING DIRECTORY' : 'CUB CRITICS SAMPLE') + '</span><h2 id="dialog-title">' + escapeHtml(venue.name) + '</h2>' +
+      venueArtwork(venue, brand, '') + '<span class="dialog-art-label">' + 'CAMPUS DINING' + '</span></div>' +
+      '<div class="dialog-inner"><span class="section-kicker">' + 'TOWSON DINING' + '</span><h2 id="dialog-title">' + escapeHtml(venue.name) + '</h2>' +
       '<p>' + escapeHtml(venue.summary) + '</p><div class="dialog-stats">' +
-      '<span>★ ' + (venue.reviews ? venue.rating.toFixed(1) : 'Not yet rated') + (liveSource ? '' : ' fictional rating') + '</span><span>' + venue.reviews + (liveSource ? ' reviews' : ' sample reviews') + '</span><span>' + (liveSource ? (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
-      '<div class="dialog-heading-row"><h3>What’s on the sample menu?</h3>' +
-      '<button class="dialog-save' + (isSaved ? ' is-saved' : '') + '" data-save="' + venue.id + '" type="button" aria-pressed="' + isSaved + '">' +
-      (isSaved ? '♥ Saved' : '♡ Save venue') + '</button></div>' +
-      '<ul class="sample-menu">' + venue.menu.map((item, index) => '<li><span>' + escapeHtml(item) + '</span><small>0' + (index + 1) + '</small></li>').join("") + '</ul>' +
-      '<p class="dialog-warning"><strong>Prototype only.</strong> These names, ratings, sample hours, menu items and review counts are fictional. Real menus and student reviews are not connected yet.</p></div>';
+      '<span>★ ' + (venue.reviews ? venue.rating.toFixed(1) : 'Not yet rated') + '</span><span>' + venue.reviews + (venue.reviews === 1 ? ' review' : ' reviews') + '</span><span>' + (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) + '</span></div>' +
+      '<div class="dialog-heading-row"><button class="dialog-save' + (isSaved ? ' is-saved' : '') + '" data-save="' + venue.id + '" type="button" aria-pressed="' + isSaved + '">' + (isSaved ? '♥ Saved' : '♡ Save venue') + '</button></div></div>';
     if (!dialog.open) dialog.showModal();
     $("dialog-close").focus({ preventScroll: true });
     dialog.scrollTop = 0;
@@ -351,7 +351,7 @@ function init() {
         activeVenues = results;
         renderCategories();
         render();
-      } catch (error) { window.CubReviewExperience.message('Search failed: ' + error.message, true); }
+      } catch (error) { window.CubReviewExperience.message('Unable to search right now. Please try again.', true); }
     }, 230);
   });
   $("sort").addEventListener("change", event => { filters.sort = event.target.value; render(); });
@@ -365,7 +365,7 @@ function init() {
     button.focus();
   });
   $("reset-filters").addEventListener("click", reset);
-  $("empty-reset").addEventListener("click", () => { reset(); $("search").focus(); });
+  $("empty-reset").addEventListener("click", () => { if (directoryState === "error") { connectDirectory(); return; } reset(); $("search").focus(); });
   $("random-venue").addEventListener("click", event => {
     const matches = filterVenues(activeVenues, liveSource ? { ...filters, query: "" } : filters, saved);
     if (matches.length) showVenue(matches[Math.floor(Math.random() * matches.length)], event.currentTarget);
@@ -414,7 +414,7 @@ function init() {
       activeVenues = await window.CubReviewExperience.searchDirectory(filters.query);
       renderCategories();
       render();
-    } catch (error) { window.CubReviewExperience.message('Could not refresh venues: ' + error.message, true); }
+    } catch (error) { window.CubReviewExperience.message('Unable to refresh venues. Please try again.', true); }
   }
   window.addEventListener('cub:open-venue', event => {
     const target = activeVenues.find(item => item.id === event.detail?.id);
@@ -424,19 +424,26 @@ function init() {
     window.CubReviewExperience.init();
     window.CubReviewExperience.onDataChanged = refreshLive;
   }
-  render();
-  if (window.CubReviewExperience?.configured) {
-    window.CubReviewExperience.connect().then(venues => {
-      if (!venues) return;
+  async function connectDirectory() {
+    directoryState = "loading";
+    render();
+    try {
+      if (!window.CubReviewExperience?.configured) throw new Error("Dining service unavailable");
+      const venues = await window.CubReviewExperience.connect();
+      if (!Array.isArray(venues)) throw new Error("Dining service unavailable");
       liveSource = true;
+      directoryState = "ready";
       activeVenues = venues;
       renderCategories();
-      render();
-    }).catch(error => {
-      window.CubReviewExperience.updateMode(error);
-      window.CubReviewExperience.message('The API could not connect: ' + error.message, true);
-    });
+    } catch (error) {
+      liveSource = false;
+      directoryState = "error";
+      activeVenues = [];
+      window.CubReviewExperience?.updateMode(error);
+    }
+    render();
   }
+  connectDirectory();
 }
 
 if (typeof document !== "undefined") {

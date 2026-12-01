@@ -428,3 +428,8 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 @media(prefers-reduced-motion:reduce) {
   .gingerbread-hover,.gingerbread-hover-cookie { animation:none!important; }
 }
+
+/* Production layout: keep the review shortcut aligned when connection status is hidden. */
+.mode-line { justify-content:flex-end; }
+.mode-line .mode-pill { margin-right:auto; }
+.venue-dialog .dialog-heading-row { justify-content:flex-end; margin:12px 0; }

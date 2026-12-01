@@ -84,10 +84,10 @@ test("page exposes every required interactive control", () => {
   }
   assert.doesNotMatch(html, /DEMO DATA ONLY/);
   assert.match(html, /id="data-mode"/);
-  assert.match(html, /id="live-note"/);
-  assert.match(html, /Sample venues and reviews are illustrative/);
-  assert.match(html, /FROM IDEA TO DEPLOYMENT/);
-  assert.match(html, /Deployed prototype/);
+  assert.doesNotMatch(html, /Demo student|Sample open|Deployed prototype|SPRINT 01|Loading sample venues/);
+  assert.match(html, /id="empty-title"/);
+  assert.match(html, /id="empty-description"/);
+  assert.match(html, /id="my-reviews"/);
 });
 
 test("styles cover card components, action buttons, and responsive navigation", () => {
@@ -122,4 +122,12 @@ test("gingerbread greetings fit above or below buttons and stay inside the viewp
   assert.match(script, /initGingerbreadGreetings\(\);/);
   assert.match(script, /pointerover/);
   assert.match(css, /cc-cookie-pop/);
+});
+
+test("public directory never renders fixture restaurants on load or connection failure", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(script, /let activeVenues = \[\]/);
+  assert.doesNotMatch(script, /let activeVenues = sampleVenues/);
+  assert.match(script, /directoryState = "error"/);
+  assert.match(script, /Dining information unavailable/);
 });

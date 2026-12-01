@@ -1,9 +1,8 @@
-/* Cub Critics review journey. Demo data never pretends to be database data. */
+/* Cub Critics reviews, menus and account interactions. */
 (function (root) {
   'use strict';
   const $ = id => document.getElementById(id);
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const STORE = 'cub-critics-demo-reviews-v2';
   const configuredBase = String(root.CUB_CRITICS_API_BASE || '').trim().replace(/\/+$/, '');
   let live = false;
   let venueViewToken = 0;
@@ -19,43 +18,8 @@
   let panelToken = 0;
   let afterSignIn = false;
   let onDataChanged = () => {};
-  const seededTexts = [
-    ['Great spot between classes', 'Quick service and a nice place to grab something between lectures. The menu has a little bit of everything.'],
-    ['Would visit again', 'The food hit the spot, and I liked how easy it was to pick something to eat.'],
-    ['A few things to improve', 'Good flavors overall. I would love to see more consistency during busy lunch hours.']
-  ];
-  const seededNames = ['tigerfoodie', 'campuscravings', 'towsonbites'];
   const ratingWords = ['Select a rating', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
 
-  function readDemo() {
-    try {
-      const data = JSON.parse(localStorage.getItem(STORE) || '{}');
-      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
-    } catch (_) { return {}; }
-  }
-  function saveDemo(data) {
-    try { localStorage.setItem(STORE, JSON.stringify(data)); return true; }
-    catch (_) { message('Browser storage is unavailable. Your review was not saved.', true); return false; }
-  }
-  function demoFor(id) {
-    const record = readDemo()[id];
-    return record && Number.isInteger(record.rating) && record.rating >= 1 && record.rating <= 5
-      ? { id: 'demo-' + id, rating: record.rating, body: String(record.body || ''), createdAt: record.createdAt, edited: Boolean(record.edited), mine: true, author: { username: 'you · demo student' } }
-      : null;
-  }
-  function demoReviews(id) {
-    const sample = seededTexts.map(([title, body], i) => ({
-      id: 'sample-' + id + '-' + i,
-      rating: [5, 4, 3][(Number(id) + i) % 3],
-      title,
-      body,
-      createdAt: new Date(Date.UTC(2026, 10, 14 - i * 4)).toISOString(),
-      mine: false,
-      author: { username: seededNames[i] }
-    }));
-    const mine = demoFor(id);
-    return mine ? [mine, ...sample] : sample;
-  }
   function message(text, isError = false) {
     const toast = $('app-toast');
     if (!toast) return;
@@ -231,7 +195,7 @@
     };
   }
   async function connect() {
-    if (!configuredBase) { updateMode(); return null; }
+    if (!configuredBase) throw new Error('Dining service unavailable.');
     const [result, account] = await Promise.all([api('/venues?sort=rating'), api('/auth/me')]);
     if (!Array.isArray(result?.venues)) throw new Error('The API returned an unexpected venue list.');
     live = true;
@@ -251,28 +215,15 @@
     if (error) unavailable = true;
     const node = $('data-mode');
     if (node) {
-      node.textContent = unavailable ? 'Live directory unavailable · sample data' : live ? 'Live database connected' : configuredBase ? 'Connecting to campus dining…' : 'Interactive demo · saved in this browser';
-      node.classList.toggle('is-live', live && !unavailable);
+      node.hidden = live && !unavailable;
+      node.textContent = unavailable ? 'Temporarily unavailable' : 'Loading venues…';
       node.classList.toggle('is-error', unavailable);
     }
     const account = $('account-action');
-    if (account) account.textContent = live ? (user ? 'Sign out · ' + user.username : 'Log in / Join') : 'Demo student';
-    const note = $('live-note');
-    if (note) note.textContent = unavailable
-      ? 'Live campus data is temporarily unavailable. Displayed sample venues and reviews are fictional; review submissions are disabled.'
-      : live
-        ? 'The venue directory and review actions are connected to the Cub Critics API. Reviews are stored in PostgreSQL. Menus, prices and hours may change.'
-        : configuredBase
-          ? 'Connecting to the campus dining directory. Sample venues and reviews are illustrative until the live database connects.'
-          : 'Demo mode: all sample venues and reviews are fictional. Draft reviews are stored only in this browser, not in PostgreSQL.';
-    const heroNote = $('hero-data-note');
-    if (heroNote) heroNote.textContent = unavailable
-      ? 'Live campus data is temporarily unavailable. Sample venues and reviews are illustrative only.'
-      : live
-        ? 'Live campus dining directory. Explore venues, read student reviews and share your experience.'
-        : configuredBase
-          ? 'Made for Towson students. Connecting to the campus dining directory.'
-          : 'Interactive demo: sample venues and reviews are fictional.';
+    if (account) {
+      account.textContent = user ? 'Sign out · ' + user.username : 'Log in / Join';
+      account.disabled = !live || unavailable;
+    }
   }
   function renderStars(rating) {
     const n = Math.max(0, Math.min(5, Number(rating) || 0));
@@ -294,7 +245,7 @@
     const list = $('review-list');
     if (!list || !venue) return;
     const ordered = sorted(reviews);
-    $('review-list-count').textContent = live ? reviews.length + ' recent published reviews' : reviews.length + ' example/demo reviews';
+    $('review-list-count').textContent = reviews.length + (reviews.length === 1 ? ' review' : ' reviews');
     list.innerHTML = ordered.length ? ordered.map(review => {
       const username = review.mine ? 'Your review' : (review.author?.username || 'Campus student');
       const initial = String(username).slice(0, 1).toUpperCase();
@@ -313,9 +264,9 @@
     if (!target || !venue) return;
     const mine = reviews.find(review => review.mine);
     const canModify = !mine || !['flagged', 'removed'].includes(mine.status);
-    if (unavailable) { target.innerHTML = '<div class="reviews-empty"><h4>Live API unavailable</h4><p>Review submissions are disabled until your team connects the backend. Demo data on this screen is illustrative only.</p></div>'; return; }
+    if (!live || unavailable) { target.innerHTML = '<div class="reviews-empty"><h4>Reviews unavailable</h4><p>Please try again later.</p></div>'; return; }
     target.innerHTML = '<div class="review-composer-heading"><div><span class="section-kicker">YOUR VOICE MATTERS</span><h3>' + (mine ? 'Update your review' : 'How was your visit?') + '</h3>' +
-      '<p>' + (live ? (user ? 'Your review will be saved to the Cub Critics database.' : 'Log in to publish a real review.') : 'Practice the flow — your review stays in this browser.') + '</p></div></div>' +
+      (user ? '' : '<p>Log in to share your experience.</p>') + '</div></div>' +
       (live && !user ? '<button class="btn btn-gold review-signin" type="button" id="review-signin">Log in to write a review ↗</button>' :
       !canModify ? '<p class="review-form-error">This review is under moderation and can no longer be changed.</p>' :
       '<form id="review-form" novalidate><fieldset class="star-field"><legend>Your rating <span>*</span></legend>' +
@@ -378,24 +329,24 @@
   function renderMenu(detail) {
     const target = $('venue-menu-content');
     if (!target) return;
-    const items = live ? (detail?.menu?.items || []) : venue.menu.map((name, i) => ({ id: i, name, price: null }));
+    const items = detail?.menu?.items || [];
     const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     const metadata = live ? getDiningMetadata(venue?.name) : null;
     const official = metadata ? '<a class="official-hours-link" href="' + escape(metadata.officialUrl) + '" target="_blank" rel="noopener noreferrer">Check current hours on Tiger Hospitality ↗</a>' : '';
     const hasHours = live && detail?.openStatus?.hoursKnown !== false && Array.isArray(detail?.hours) && detail.hours.length > 0;
     const reference = metadata?.referenceHours?.length ? '<p class="hours-reference-label">Spring 2026 published schedule (historical reference; not confirmed for this semester).</p><ul class="reference-hours">' + metadata.referenceHours.map(row => '<li>' + escape(row) + '</li>').join('') + '</ul><a class="hours-source" href="' + escape(hoursReference) + '" target="_blank" rel="noopener noreferrer">Source: Tiger Hospitality spring schedule ↗</a>' : '';
     const hoursHtml = live ? '<section class="venue-more-info"><h3>Opening hours</h3>' +
-      (hasHours ? '<div class="hours-table">' + detail.hours.map(day => '<div><span>' + days[day.dayOfWeek] + '</span><strong>' + (day.isClosed ? 'Closed' : (day.periods || []).map(period => escape(period.opensAt) + '–' + escape(period.closesAt)).join(', ')) + '</strong></div>').join('') + '</div><p class="hours-reference-label">Database schedule; holiday hours may differ.</p>' : '<p class="hours-reference-label">Current schedule not confirmed. Check the official dining page before visiting.</p>' + reference) +
+      (hasHours ? '<div class="hours-table">' + detail.hours.map(day => '<div><span>' + days[day.dayOfWeek] + '</span><strong>' + (day.isClosed ? 'Closed' : (day.periods || []).map(period => escape(period.opensAt) + '–' + escape(period.closesAt)).join(', ')) + '</strong></div>').join('') + '</div><p class="hours-reference-label">Holiday hours may differ.</p>' : '<p class="hours-reference-label">Current schedule not confirmed. Check the official dining page before visiting.</p>' + reference) +
       official + '</section>' : '';
     const location = metadata?.location || detail?.location;
     const locationHtml = live && location ? '<p class="venue-location">⌖ ' + escape(location) + '</p>' : '';
     target.innerHTML = '<div class="panel-heading"><div><h3>On the menu</h3><p>Explore what this venue serves.</p>' + locationHtml + '</div></div>' +
       (items.length ? renderMenuGroups(items) : '<p class="review-muted">No menu items have been added yet.</p>') +
-      '<p class="menu-notice">' + escape(live ? (detail?.menu?.notice || 'Menus and prices may change. Verify at the venue.') : 'Illustrative menu only — not verified campus food or pricing.') + '</p>' + hoursHtml;
+      '<p class="menu-notice">' + escape(detail?.menu?.notice || 'Menus and prices may change.') + '</p>' + hoursHtml;
   }
   async function loadReviews() {
     const token = ++panelToken;
-    if (!live) { reviews = demoReviews(venue.id); renderReviews(); renderComposer(); return; }
+    if (!live || unavailable) { reviews = []; $('review-list').textContent = 'Reviews are temporarily unavailable.'; $('review-list-count').textContent = ''; renderComposer(); return; }
     try {
       const [result, mine] = await Promise.all([
         api('/venues/' + venue.id + '/reviews?sort=newest&limit=50'),
@@ -408,7 +359,8 @@
       renderReviews(); renderComposer();
     } catch (error) {
       if (token !== panelToken) return;
-      $('review-list').innerHTML = '<p class="review-form-error">Could not load reviews. ' + escape(error.message) + '</p>';
+      reviews = [];
+      $('review-list').innerHTML = '<p class="review-form-error">Could not load reviews. Please try again.</p>';
       renderComposer();
     }
   }
@@ -422,12 +374,7 @@
     const box = $('dialog-content');
     const inner = box?.querySelector('.dialog-inner');
     if (!inner) return;
-    const existingMenu = inner.querySelector('.dialog-heading-row');
-    if (existingMenu) existingMenu.remove();
-    inner.querySelector('.sample-menu')?.remove();
-    inner.querySelector('.dialog-warning')?.remove();
     inner.insertAdjacentHTML('beforeend',
-      '<div class="venue-workflow"><div><strong>Find it.</strong><span>Explore the menu</span></div><span aria-hidden="true">→</span><div><strong>Read it.</strong><span>See student feedback</span></div><span aria-hidden="true">→</span><div><strong>Rate it.</strong><span>Share your experience</span></div></div>' +
       '<div class="venue-tabs" role="tablist" aria-label="Venue sections"><button type="button" role="tab" data-venue-tab="reviews" aria-selected="true">★ Student reviews</button><button type="button" role="tab" data-venue-tab="menu" aria-selected="false">☰ Menu & details</button></div>' +
       '<section data-tab-panel="reviews" role="tabpanel" class="review-panel"><div class="review-panel-header"><div><span class="section-kicker">COMMUNITY VERDICT</span><h3>What students are saying</h3><p id="review-list-count">Loading reviews…</p></div><label>Sort reviews<select id="review-sort"><option value="newest">Newest first</option><option value="highest">Highest rated</option><option value="lowest">Lowest rated</option><option value="oldest">Oldest first</option></select></label></div>' +
       '<div id="review-list" aria-live="polite"><p class="review-muted">Loading reviews…</p></div><div id="review-form-area" class="review-form-area" tabindex="-1" aria-label="Write or update your review"></div></section>' +
@@ -438,7 +385,7 @@
         const detail = await api('/venues/' + nextVenue.id);
         if (venue?.id !== nextVenue.id || viewToken !== venueViewToken) return;
         renderMenu(detail.venue);
-      } catch (error) { if (venue?.id === nextVenue.id && viewToken === venueViewToken) $('venue-menu-content').textContent = 'Could not load menu: ' + error.message; }
+      } catch (error) { if (venue?.id === nextVenue.id && viewToken === venueViewToken) $('venue-menu-content').textContent = 'Could not load menu. Please try again.'; }
     } else renderMenu(null);
     if (venue?.id === nextVenue.id && viewToken === venueViewToken) await loadReviews();
     // Wait for reviews to establish the form's final position, including the sign-in prompt.
@@ -450,7 +397,7 @@
   }
   async function submitReview(event) {
     event.preventDefault();
-    if (!venue) return;
+    if (!venue || !live || unavailable || !user) return;
     const errorEl = $('review-error');
     if (!selectedRating) { errorEl.textContent = 'Please choose between 1 and 5 stars.'; $('star-caption').focus?.(); return; }
     const body = $('review-text').value.trim();
@@ -459,16 +406,9 @@
     submit.disabled = true;
     submit.textContent = 'Saving…';
     try {
-      if (live) {
-        if (editing) await api('/reviews/' + editing.id, { method: 'PATCH', body: JSON.stringify({ rating: selectedRating, body }) });
-        else await api('/venues/' + venue.id + '/reviews', { method: 'POST', body: JSON.stringify({ rating: selectedRating, body }) });
-      } else {
-        const data = readDemo();
-        const old = data[venue.id];
-        data[venue.id] = { rating: selectedRating, body, createdAt: old?.createdAt || new Date().toISOString(), edited: Boolean(old) };
-        if (!saveDemo(data)) return;
-      }
-      message(editing ? 'Your review was updated.' : 'Your review was submitted!' + (live ? '' : ' (browser demo)'));
+      if (editing) await api('/reviews/' + editing.id, { method: 'PATCH', body: JSON.stringify({ rating: selectedRating, body }) });
+      else await api('/venues/' + venue.id + '/reviews', { method: 'POST', body: JSON.stringify({ rating: selectedRating, body }) });
+      message(editing ? 'Your review was updated.' : 'Your review was submitted!');
       await loadReviews();
       onDataChanged();
       $('review-list')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -480,15 +420,15 @@
     const mine = reviews.find(item => item.mine);
     if (!mine || !confirm('Delete your review for ' + venue.name + '? This cannot be undone.')) return;
     try {
-      if (live) await api('/reviews/' + mine.id, { method: 'DELETE' });
-      else { const data = readDemo(); delete data[venue.id]; if (!saveDemo(data)) return; }
+      if (!live || unavailable || !user) return;
+      await api('/reviews/' + mine.id, { method: 'DELETE' });
       message('Your review was deleted.');
       await loadReviews();
       onDataChanged();
     } catch (error) { message(error.message, true); }
   }
   function openLogin() {
-    if (!live) { message('Demo mode: you can review venues without a real account.'); return; }
+    if (!live || unavailable) { message('Sign in is temporarily unavailable.', true); return; }
     const dialog = $('auth-dialog');
     if (dialog && !dialog.open) dialog.showModal();
   }
@@ -532,15 +472,11 @@
     if (!history.open) history.showModal();
     const list = $('history-list');
     try {
-      let items;
-      if (live) {
-        if (!user) { list.innerHTML = '<p>Log in to see your published review history.</p>'; return; }
-        items = (await api('/users/me/reviews?limit=50&offset=0')).reviews || [];
-      } else {
-        items = Object.entries(readDemo()).map(([id, item]) => ({ venue: { id: Number(id), name: directory.find(v => v.id === Number(id))?.name || 'Sample venue' }, rating: item.rating, body: item.body, createdAt: item.createdAt }));
-      }
+      if (!live || unavailable) { list.textContent = 'Review history is temporarily unavailable.'; return; }
+      if (!user) { list.innerHTML = '<p>Log in to see your review history.</p>'; return; }
+      const items = (await api('/users/me/reviews?limit=50&offset=0')).reviews || [];
       list.innerHTML = items.length ? items.map(item => '<article class="history-card"><div><strong>' + escape(item.venue?.name || 'Venue') + '</strong><span>' + renderStars(item.rating) + ' · ' + prettyDate(item.createdAt) + '</span><p>' + escape(item.body || 'Star rating only') + '</p></div><button type="button" data-history-venue="' + Number(item.venue?.id) + '">View venue ↗</button></article>').join('') : '<div class="reviews-empty"><h3>No reviews yet</h3><p>Pick a venue to start sharing your food discoveries.</p></div>';
-    } catch (error) { list.textContent = 'Unable to load your reviews: ' + error.message; }
+    } catch (error) { list.textContent = 'Unable to load your reviews. Please try again.'; }
   }
   async function reportReview(id) {
     if (!live || !user) return;
@@ -553,7 +489,7 @@
     catch (error) { message(error.message, true); }
   }
   function init() {
-    directory = typeof sampleVenues !== 'undefined' ? sampleVenues : [];
+    directory = [];
     updateMode();
     $('dialog-content')?.addEventListener('click', event => {
       const tab = event.target.closest('[data-venue-tab]');
@@ -583,7 +519,7 @@
     });
     $('my-reviews')?.addEventListener('click', openHistory);
     $('account-action')?.addEventListener('click', async () => {
-      if (!live) { openHistory(); return; }
+      if (!live || unavailable) { message('Sign in is temporarily unavailable.', true); return; }
       if (!user) { openLogin(); return; }
       if (confirm('Sign out of Cub Critics?')) {
         try { await api('/auth/logout', { method: 'POST' }); user = null; updateMode(); await loadReviews(); message('You have been signed out.'); }
@@ -593,11 +529,9 @@
     $('header-write-review')?.addEventListener('click', () => {
       $('explore')?.scrollIntoView({ behavior: 'smooth' });
       $('search')?.focus({ preventScroll: true });
-      message('Choose a restaurant, then select “Write review”.');
     });
     $('hero-review-cta')?.addEventListener('click', () => {
       $('explore')?.scrollIntoView({ behavior: 'smooth' });
-      message('Pick a restaurant below to share your rating.');
     });
   }
   const experience = { init, connect, searchDirectory, show, updateMode, message, normalizeApiVenue, get live() { return live; }, set onDataChanged(fn) { onDataChanged = fn; }, get configured() { return Boolean(configuredBase); } };
