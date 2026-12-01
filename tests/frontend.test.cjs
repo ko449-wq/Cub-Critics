@@ -160,3 +160,15 @@ test("holiday welcome is shown once per browser and safely handles unavailable s
   assert.match(script, /cub:holiday-review/);
   assert.match(review, /if \(!editing\) root.dispatchEvent/);
 });
+
+test("snow falls across the entire viewport and the wandering elf is removed", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "review-experience.css"), "utf8");
+  assert.match(html, /<body class="christmas-edition">\s*<div class="christmas-snow" aria-hidden="true"><\/div>/);
+  assert.equal((html.match(/class="christmas-snow"/g) || []).length, 1);
+  assert.doesNotMatch(html, /class="holiday-walker"/);
+  assert.doesNotMatch(css, /holiday-walker|cc-elf-walk|cc-elf-step/);
+  assert.match(css, /\.christmas-edition > \.christmas-snow\s*\{\s*position:fixed; inset:0; pointer-events:none/);
+  assert.match(css, /animation:cc-snow-drift 12s linear infinite/);
+  assert.match(html, /id="cc-hover-elf"/);
+});
