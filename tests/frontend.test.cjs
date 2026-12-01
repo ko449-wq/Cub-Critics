@@ -131,3 +131,17 @@ test("public directory never renders fixture restaurants on load or connection f
   assert.match(script, /directoryState = "error"/);
   assert.match(script, /Dining information unavailable/);
 });
+
+test("holiday hover greeters vary their character and greeting without immediate repetition", () => {
+  const { pickHolidayGreeter } = require("../app.js");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const seen = new Set();
+  for (let index = 0; index < 8; index++) {
+    const picked = pickHolidayGreeter(-1, () => (index + .1) / 8);
+    assert.match(html, new RegExp('id="' + picked.symbol + '"'));
+    assert.ok(picked.greeting.length > 0);
+    seen.add(picked.symbol);
+    assert.notEqual(pickHolidayGreeter(index, () => 0).index, index);
+  }
+  assert.equal(seen.size, 8);
+});

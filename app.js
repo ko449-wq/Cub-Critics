@@ -159,6 +159,24 @@ function gingerbreadPosition(rect, viewportWidth, viewportHeight, width = 112, h
   const top = above ? rect.top - height - gap : Math.min(rect.bottom + gap, viewportHeight - height - gap);
   return { left, top: Math.max(gap, top), above };
 }
+const holidayGreeters = [
+  { symbol: 'cc-gingerbread', greetings: ['Hi!', 'Hiya!', 'Hey, sweetie!'] },
+  { symbol: 'cc-hover-elf', greetings: ['Hello!', 'Hey there!', 'Elf hello!'] },
+  { symbol: 'cc-hover-snowman', greetings: ['Hi there!', 'Stay cool!', 'Snow much fun!'] },
+  { symbol: 'cc-hover-santa', greetings: ['Ho ho ho!', 'Hello!', 'Happy holidays!'] },
+  { symbol: 'cc-reindeer', greetings: ['Hi, Tiger!', 'Hey there!', 'Oh, deer!'] },
+  { symbol: 'cc-hover-penguin', greetings: ['Hiya!', 'Hello!', 'Hey, friend!'] },
+  { symbol: 'cc-hover-present', greetings: ['Surprise!', 'Hi!', 'Just for you!'] },
+  { symbol: 'cc-hover-tree', greetings: ['Hey there!', 'Merry!', 'Hello!'] }
+];
+function pickHolidayGreeter(previous = -1, random = Math.random) {
+  const count = holidayGreeters.length;
+  const validPrevious = Number.isInteger(previous) && previous >= 0 && previous < count;
+  let index = Math.floor(random() * (validPrevious ? count - 1 : count));
+  if (validPrevious && index >= previous) index++;
+  const character = holidayGreeters[index];
+  return { index, symbol: character.symbol, greeting: character.greetings[Math.floor(random() * character.greetings.length)] };
+}
 function initGingerbreadGreetings() {
   if (!document.body.classList.contains('christmas-edition')) return;
   const selector = 'button:not(:disabled), a.btn, a.header-cta, [role="button"]:not([aria-disabled="true"]), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)';
@@ -169,8 +187,11 @@ function initGingerbreadGreetings() {
   mascot.hidden = true;
   const supportsPopover = typeof mascot.showPopover === 'function';
   if (supportsPopover) mascot.setAttribute('popover', 'manual');
-  mascot.innerHTML = '<svg class="gingerbread-hover-cookie" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span class="gingerbread-hi">Hi! <span>✦</span></span>';
+  mascot.innerHTML = '<svg class="gingerbread-hover-cookie" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread" width="80" height="94"></use></svg><span class="gingerbread-hi"><span class="holiday-greeting-text">Hi!</span> <span aria-hidden="true">✦</span></span>';
   document.body.appendChild(mascot);
+  const character = mascot.querySelector("use");
+  const greeting = mascot.querySelector(".holiday-greeting-text");
+  let previousGreeter = -1;
   let active = null;
   function hide() {
     active = null;
@@ -185,7 +206,11 @@ function initGingerbreadGreetings() {
     // A manual popover sits above native dialogs; older browsers use a
     // non-interactive fixed element inside the current dialog instead.
     if (!supportsPopover) (control.closest('dialog') || document.body).appendChild(mascot);
-    const pos = gingerbreadPosition(control.getBoundingClientRect(), window.innerWidth, window.innerHeight);
+    const next = pickHolidayGreeter(previousGreeter);
+    previousGreeter = next.index;
+    character.setAttribute('href', '#' + next.symbol);
+    greeting.textContent = next.greeting;
+    const pos = gingerbreadPosition(control.getBoundingClientRect(), window.innerWidth, window.innerHeight, 154, 84);
     mascot.style.left = pos.left + 'px';
     mascot.style.top = pos.top + 'px';
     mascot.classList.toggle('is-below', !pos.above);
@@ -451,5 +476,5 @@ if (typeof document !== "undefined") {
   else init();
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork, gingerbreadPosition };
+  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork, gingerbreadPosition, pickHolidayGreeter };
 }
