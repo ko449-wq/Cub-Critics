@@ -145,3 +145,18 @@ test("holiday hover greeters vary their character and greeting without immediate
   }
   assert.equal(seen.size, 8);
 });
+
+test("holiday welcome is shown once per browser and safely handles unavailable storage", () => {
+  const { shouldShowHolidayWelcome } = require("../app.js");
+  assert.equal(shouldShowHolidayWelcome({ getItem: () => null }), true);
+  assert.equal(shouldShowHolidayWelcome({ getItem: () => "seen" }), false);
+  assert.equal(shouldShowHolidayWelcome({ getItem: () => { throw Error("blocked"); } }), false);
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const script = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const review = fs.readFileSync(path.join(__dirname, "..", "review-experience.js"), "utf8");
+  assert.match(html, /id="holiday-welcome"/);
+  assert.match(html, /id="welcome-skip"/);
+  assert.match(html, /id="cc-holiday-tiger"/);
+  assert.match(script, /cub:holiday-review/);
+  assert.match(review, /if \(!editing\) root.dispatchEvent/);
+});

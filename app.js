@@ -234,11 +234,106 @@ function initGingerbreadGreetings() {
   pause?.addEventListener('change', hide);
 }
 
+
+const HOLIDAY_WELCOME_KEY = 'cub-critics-welcome-v1';
+function shouldShowHolidayWelcome(storage) {
+  try { return storage.getItem(HOLIDAY_WELCOME_KEY) !== 'seen'; }
+  catch (_) { return false; }
+}
+function holidayMotionEnabled() {
+  return document.body.classList.contains('christmas-edition') &&
+    !document.getElementById('pause-holiday-motion')?.checked &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function holidayBurst(kind, origin) {
+  if (!holidayMotionEnabled()) return;
+  const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+  const host = dialog || document.body;
+  const rect = origin?.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+  const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const y = rect ? rect.top + rect.height / 2 : window.innerHeight * .42;
+  const icons = { review: ['✦','★','❄','◆'], favorite: ['♥','✦','♡'], star: ['★','✦'], snow: ['❄','❅','✧'], welcome: ['✦','★','❄','◆'], mystery: ['✦','★','◆'] };
+  const palette = ['#e94d64','#f5c75a','#2b9c69','#86cef4','#fff4d3'];
+  const count = kind === 'review' || kind === 'welcome' ? 32 : kind === 'snow' ? 26 : 10;
+  const layer = document.createElement('div');
+  layer.className = 'holiday-particle-layer';
+  layer.setAttribute('aria-hidden','true');
+  layer.style.left = x + 'px';
+  layer.style.top = y + 'px';
+  const list = icons[kind] || icons.star;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'holiday-particle';
+    p.textContent = list[i % list.length];
+    const angle = (i / count) * Math.PI * 2;
+    const radius = (kind === 'review' || kind === 'welcome' || kind === 'snow' ? 90 : 35) + Math.random() * 65;
+    p.style.setProperty('--dx', Math.round(Math.cos(angle) * radius) + 'px');
+    p.style.setProperty('--dy', Math.round(Math.sin(angle) * radius - 35) + 'px');
+    p.style.setProperty('--spin', Math.round(Math.random() * 420 - 210) + 'deg');
+    p.style.setProperty('--delay', Math.round(Math.random() * 90) + 'ms');
+    p.style.color = kind === 'snow' ? '#bdeaff' : palette[i % palette.length];
+    layer.appendChild(p);
+  }
+  host.appendChild(layer);
+  window.setTimeout(() => layer.remove(), 1200);
+}
+function initHolidayShowcase() {
+  if (!document.body.classList.contains('christmas-edition')) return;
+  const welcome = document.getElementById('holiday-welcome');
+  const pause = document.getElementById('pause-holiday-motion');
+  const welcomePause = document.getElementById('welcome-pause');
+  if (!welcome || !pause || !welcomePause) return;
+  welcomePause.checked = pause.checked;
+  welcomePause.addEventListener('change', () => {
+    pause.checked = welcomePause.checked;
+    pause.dispatchEvent(new Event('change'));
+  });
+  pause.addEventListener('change', () => {
+    welcomePause.checked = pause.checked;
+    document.querySelectorAll('.holiday-particle-layer').forEach(el => el.remove());
+  });
+  function markSeen() {
+    try { window.localStorage.setItem(HOLIDAY_WELCOME_KEY, 'seen'); } catch (_) {}
+  }
+  function closeWelcome(celebrate) {
+    markSeen();
+    if (welcome.open) welcome.close();
+    document.querySelector('.hero-actions .btn-gold')?.focus({ preventScroll: true });
+    if (celebrate) holidayBurst('welcome');
+  }
+  document.getElementById('welcome-enter')?.addEventListener('click', () => closeWelcome(true));
+  document.getElementById('welcome-close')?.addEventListener('click', () => closeWelcome(false));
+  document.getElementById('welcome-skip')?.addEventListener('click', () => closeWelcome(false));
+  welcome.addEventListener('cancel', event => { event.preventDefault(); closeWelcome(false); });
+  welcome.addEventListener('click', event => { if (event.target === welcome) closeWelcome(false); });
+  const globe = document.getElementById('holiday-snow-globe');
+  globe?.addEventListener('click', () => {
+    if (!holidayMotionEnabled()) return;
+    globe.classList.remove('is-shaken');
+    void globe.offsetWidth;
+    globe.classList.add('is-shaken');
+    holidayBurst('snow', globe);
+  });
+  globe?.addEventListener('animationend', () => globe.classList.remove('is-shaken'));
+  window.addEventListener('cub:holiday-review', () => holidayBurst('review', document.getElementById('review-submit')));
+  document.addEventListener('click', event => {
+    const star = event.target.closest?.('[data-star]');
+    if (star) holidayBurst('star', star);
+  });
+  document.addEventListener('keydown', event => {
+    if (['ArrowLeft','ArrowRight'].includes(event.key) && event.target.closest?.('[data-star]')) holidayBurst('star', document.activeElement);
+  });
+  let first = false;
+  try { first = shouldShowHolidayWelcome(window.localStorage); } catch (_) {}
+  if (first && typeof welcome.showModal === 'function' && !document.querySelector('dialog[open]')) welcome.showModal();
+}
+
 function init() {
   const $ = id => document.getElementById(id);
   const grid = $("venue-grid");
   if (!grid) return;
   initGingerbreadGreetings();
+  initHolidayShowcase();
   // Capture image load events before rendering; failed images stay transparent.
   document.addEventListener('load', event => {
     if (event.target.classList?.contains('venue-brand-logo') && event.target.naturalWidth > 0) {
@@ -313,7 +408,7 @@ function init() {
     }).join("");
   }
 
-  function showVenue(venue, trigger, tab = "reviews") {
+  function showVenue(venue, trigger, tab = "reviews", mystery = false) {
     if (!venue) return;
     lastDialogTrigger = trigger || document.activeElement;
     const isSaved = saved.has(venue.id);
@@ -325,7 +420,9 @@ function init() {
       '<p>' + escapeHtml(venue.summary) + '</p><div class="dialog-stats">' +
       '<span>★ ' + (venue.reviews ? venue.rating.toFixed(1) : 'Not yet rated') + '</span><span>' + venue.reviews + (venue.reviews === 1 ? ' review' : ' reviews') + '</span><span>' + (venue.hoursKnown === false ? 'Check hours' : (venue.open ? 'Open now' : 'Closed now')) + '</span></div>' +
       '<div class="dialog-heading-row"><button class="dialog-save' + (isSaved ? ' is-saved' : '') + '" data-save="' + venue.id + '" type="button" aria-pressed="' + isSaved + '">' + (isSaved ? '♥ Saved' : '♡ Save venue') + '</button></div></div>';
+    dialog.classList.toggle("holiday-mystery-reveal", mystery && holidayMotionEnabled());
     if (!dialog.open) dialog.showModal();
+    if (mystery) holidayBurst("mystery", $("dialog-title"));
     $("dialog-close").focus({ preventScroll: true });
     dialog.scrollTop = 0;
     if (window.CubReviewExperience) window.CubReviewExperience.show(venue, tab);
@@ -338,6 +435,7 @@ function init() {
     if (wasSaved) saved.delete(id);
     else saved.add(id);
     const fromGrid = Boolean(origin && grid.contains(origin));
+    if (!wasSaved) holidayBurst("favorite", origin);
     saveToBrowser();
     render();
     const dialogButton = $("dialog-content").querySelector("[data-save]");
@@ -393,7 +491,7 @@ function init() {
   $("empty-reset").addEventListener("click", () => { if (directoryState === "error") { connectDirectory(); return; } reset(); $("search").focus(); });
   $("random-venue").addEventListener("click", event => {
     const matches = filterVenues(activeVenues, liveSource ? { ...filters, query: "" } : filters, saved);
-    if (matches.length) showVenue(matches[Math.floor(Math.random() * matches.length)], event.currentTarget);
+    if (matches.length) showVenue(matches[Math.floor(Math.random() * matches.length)], event.currentTarget, "reviews", true);
   });
   grid.addEventListener("click", event => {
     const saveButton = event.target.closest("[data-save]");
@@ -408,6 +506,7 @@ function init() {
   $("dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
+    dialog.classList.remove("holiday-mystery-reveal");
     if (lastDialogTrigger && lastDialogTrigger.isConnected) lastDialogTrigger.focus();
     else $("search").focus();
   });
@@ -476,5 +575,5 @@ if (typeof document !== "undefined") {
   else init();
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork, gingerbreadPosition, pickHolidayGreeter };
+  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork, gingerbreadPosition, pickHolidayGreeter, shouldShowHolidayWelcome };
 }

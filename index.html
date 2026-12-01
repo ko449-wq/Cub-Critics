@@ -106,6 +106,20 @@
         <circle cx="36" cy="32" r="4" fill="#ef5965"/><circle cx="48" cy="49" r="4" fill="#85c8ff"/><circle cx="29" cy="54" r="4" fill="#f7ca65"/><circle cx="20" cy="71" r="4" fill="#ef5965"/><circle cx="56" cy="71" r="4" fill="#b2a2ff"/>
         <circle cx="34" cy="66" r="2" fill="#173e30"/><circle cx="46" cy="66" r="2" fill="#173e30"/><path d="M35 73q5 4 10 0" fill="none" stroke="#fff8e9" stroke-width="2" stroke-linecap="round"/>
       </symbol>
+      <symbol id="cc-holiday-tiger" viewBox="0 0 120 140">
+        <path d="M85 108q35 2 27-20" fill="none" stroke="#e69a36" stroke-width="10" stroke-linecap="round"/><path d="m106 104 5-7" stroke="#443026" stroke-width="5"/>
+        <ellipse cx="60" cy="105" rx="33" ry="29" fill="#eaa142" stroke="#754824" stroke-width="2"/>
+        <ellipse cx="60" cy="112" rx="19" ry="19" fill="#fff0cf"/>
+        <path d="M34 89q-16 0-20 19 0 8 9 7l15-12m49-14 14-20q8-6 11 1l-9 26-15 9" fill="#eeaa49" stroke="#754824" stroke-width="2" stroke-linecap="round"/>
+        <path d="m99 82 7 4M20 104l7 5" stroke="#443026" stroke-width="4"/>
+        <ellipse cx="40" cy="132" rx="15" ry="7" fill="#f5b75c"/><ellipse cx="80" cy="132" rx="15" ry="7" fill="#f5b75c"/>
+        <circle cx="28" cy="43" r="15" fill="#eaa142" stroke="#754824" stroke-width="2"/><circle cx="92" cy="43" r="15" fill="#eaa142" stroke="#754824" stroke-width="2"/><circle cx="28" cy="43" r="8" fill="#f9c2a2"/><circle cx="92" cy="43" r="8" fill="#f9c2a2"/>
+        <ellipse cx="60" cy="61" rx="43" ry="36" fill="#f2a943" stroke="#754824" stroke-width="2"/>
+        <path d="m20 53 15 7-14 3m79-10-15 7 14 3M42 34l8 14 1-18m27 4-8 14-1-18" fill="#443026"/>
+        <ellipse cx="60" cy="76" rx="27" ry="17" fill="#fff0cf"/><circle cx="43" cy="59" r="4" fill="#30251d"/><circle cx="77" cy="59" r="4" fill="#30251d"/><path d="m54 70 6 5 6-5Z" fill="#674036"/><path d="M60 75v5m-9 0q9 9 18 0" fill="none" stroke="#674036" stroke-width="2" stroke-linecap="round"/>
+        <path d="M23 37Q29 3 56 8q22-9 46 28Z" fill="#c72e46" stroke="#92253a" stroke-width="2"/><path d="M23 36h79" stroke="#fff8e9" stroke-width="11" stroke-linecap="round"/><circle cx="58" cy="8" r="8" fill="#fff8e9"/>
+        <path d="M35 91q25 11 50 0l-2 11q-23 10-46 0Z" fill="#277856"/><path d="m74 101 9 23-11 3-9-23" fill="#277856"/>
+      </symbol>
     </defs>
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -156,6 +170,7 @@
             </svg></div>
           <div class="art-card floating-rating"><div class="art-avatar">CC</div><div><span class="art-label">THE CAMPUS VERDICT</span><strong>Food worth talking about.</strong><span class="gold-stars">★★★★★</span></div></div>
           <div class="art-card floating-quote"><span aria-hidden="true">✦</span> Eat. Rate. Repeat.</div>
+          <button type="button" id="holiday-snow-globe" class="holiday-snow-globe" aria-label="Shake the snow globe"><span class="globe-glass" aria-hidden="true">🎄</span><span class="globe-base">Shake me!</span></button>
           <div class="art-label-bottom">YOUR CAMPUS FOOD COMPASS <span>↗</span></div>
         </div>
       </div>
@@ -172,7 +187,7 @@
             <label class="sort-label">Sort <select id="sort"><option value="rating">Highest rated</option><option value="name">Name A–Z</option><option value="reviews">Most reviewed</option></select></label>
           </div>
           <div class="filter-row"><div id="categories" class="category-filters" role="group" aria-label="Filter venues by category"></div><div class="quick-filters"><button class="saved-toggle" id="saved-only" type="button" aria-pressed="false">♡ Saved <span id="saved-count">0</span></button><label class="open-toggle"><input id="open-only" type="checkbox"><span class="toggle-ui" aria-hidden="true"></span> <span id="open-filter-label">Open now</span></label></div></div>
-          <div class="result-meta"><span id="result-count" role="status" aria-live="polite">Loading venues…</span><div class="result-actions"><button class="surprise-button" type="button" id="random-venue">✦ Pick for me</button><button class="reset-button" type="button" id="reset-filters">Clear filters ↻</button></div></div>
+          <div class="result-meta"><span id="result-count" role="status" aria-live="polite">Loading venues…</span><div class="result-actions"><button class="surprise-button" type="button" id="random-venue"><span class="mystery-gift-icon" aria-hidden="true">🎁</span> Pick for me</button><button class="reset-button" type="button" id="reset-filters">Clear filters ↻</button></div></div>
           <div id="venue-grid" class="venue-grid"></div><p id="interaction-message" class="sr-only" role="status" aria-live="polite"></p>
           <div id="empty-state" class="empty-state" hidden><span aria-hidden="true">☕</span><h3 id="empty-title">No matching venues</h3><p id="empty-description">Try another keyword or clear your filters.</p><button class="btn btn-gold" type="button" id="empty-reset">Show all venues</button></div>
         </div>
@@ -183,6 +198,24 @@
     <section class="join-section" id="team"><div class="shell join-grid"><div><span class="section-kicker dark">MEET THE GLADIATORS</span><h2>Made by students.<br>For students.</h2><p>An independent campus dining platform created by the Gladiators team at Towson University.</p><div class="team-names"><span>William Brown</span><span>Kolawole Ogunniyi</span><span>Ayden Gernatt</span></div></div><div class="join-mark" aria-hidden="true"><span>CC</span><small>GLADIATORS<br>×<br>TOWSON</small></div></div></section>
   </main>
   <footer class="footer"><div class="shell footer-inner"><a class="footer-brand" href="./">cub<span>critics</span><span class="footer-star"> ★</span></a><span>Gladiators · Towson University · 2026</span><a href="#main">Back to top ↑</a></div><div class="shell footer-disclaimer">Independent student-built platform. Not an official Towson University service. Menus, prices and hours may change; confirm details with the venue.</div><div class="shell christmas-footer-message"><svg class="gingerbread-cookie cookie-left" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span><span aria-hidden="true">🎄</span> Happy holidays from the Gladiators! <span aria-hidden="true">✨</span></span><svg class="gingerbread-cookie cookie-right" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg></div></footer>
+  <dialog class="holiday-welcome" id="holiday-welcome" aria-labelledby="holiday-welcome-title" aria-describedby="holiday-welcome-copy">
+    <div class="welcome-inner">
+      <button type="button" id="welcome-close" class="welcome-close" aria-label="Skip welcome">×</button>
+      <div class="welcome-snow" aria-hidden="true"></div>
+      <span class="welcome-kicker">CUB CRITICS · CHRISTMAS EDITION</span>
+      <div class="welcome-art" aria-hidden="true"><span class="welcome-sparkle sparkle-a">✦</span><span class="welcome-sparkle sparkle-b">✧</span><span class="welcome-sparkle sparkle-c">✦</span><svg class="welcome-tiger" viewBox="0 0 120 140"><use href="#cc-holiday-tiger"/></svg><div class="welcome-gift"><div class="welcome-gift-lid"></div><div class="welcome-gift-box"></div></div></div>
+      <h2 id="holiday-welcome-title">Welcome, Tiger!</h2>
+      <p id="holiday-welcome-copy">Find your next favorite meal, discover campus dining and share your own reviews. A little holiday magic awaits!</p>
+      <button type="button" id="welcome-enter" class="btn btn-gold" autofocus>Unwrap Cub Critics <span aria-hidden="true">✦</span></button>
+      <button type="button" id="welcome-skip" class="welcome-skip">Skip for now</button>
+      <label class="welcome-motion"><input type="checkbox" id="welcome-pause"> Reduce holiday motion</label>
+    </div>
+  </dialog>
+  <div class="holiday-edge-scenes" aria-hidden="true">
+    <div class="holiday-walker"><svg viewBox="0 0 80 94"><use href="#cc-hover-elf"/></svg><svg class="walker-gift" viewBox="0 0 80 94"><use href="#cc-hover-present"/></svg></div>
+    <div class="holiday-peeker"><svg viewBox="0 0 80 94"><use href="#cc-hover-snowman"/></svg></div>
+    <div class="holiday-peeker holiday-peeker-left"><svg viewBox="0 0 120 140"><use href="#cc-holiday-tiger"/></svg></div>
+  </div>
   <dialog id="venue-dialog" class="venue-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button type="button" class="dialog-close" id="dialog-close" aria-label="Close venue details">✕</button></dialog>
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title"><button id="auth-close" type="button" class="utility-close" aria-label="Close login">✕</button><span class="auth-logo">C<span>★</span></span><span class="section-kicker">JOIN THE CONVERSATION</span><h2 id="auth-title">Welcome back, Tiger</h2><p>Use your Towson student email and your Cub Critics password.</p><form id="auth-form" data-mode="login"><label>Towson student email<input id="auth-email" type="email" autocomplete="email" required placeholder="username@students.towson.edu" title="Use your @students.towson.edu email address" /></label><label id="auth-username-wrap" hidden>Username<input id="auth-username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="tiger_foodie" /></label><label>Password<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required placeholder="Your Cub Critics password" /></label><label class="terms-label" id="auth-terms-wrap" hidden><input id="auth-terms" type="checkbox" /> I agree to the Cub Critics Terms of Service</label><p id="auth-error" role="alert" class="review-form-error"></p><button class="btn btn-gold" type="submit" id="auth-submit">Log in</button></form><button id="auth-switch" class="auth-switch" type="button">New here? Create an account</button></dialog>
   <dialog class="history-dialog" id="history-dialog" aria-labelledby="history-title"><button id="history-close" type="button" class="utility-close" aria-label="Close my reviews">✕</button><span class="section-kicker">YOUR CAMPUS JOURNEY</span><h2 id="history-title">My reviews</h2><p>Your ratings and feedback, all in one place.</p><div id="history-list" aria-live="polite">Loading…</div></dialog>
