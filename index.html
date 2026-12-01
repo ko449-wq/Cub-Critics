@@ -15,6 +15,50 @@
   <script defer src="./app.js"></script>
 </head>
 <body class="christmas-edition">
+  <svg class="holiday-symbols" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="cc-gingerbread" viewBox="0 0 80 94">
+        <path d="M40 5c-12 0-20 9-20 20 0 5 2 9 5 13L8 44c-12 5-6 19 5 15l13-5v9L16 77c-7 12 7 17 14 8l10-13 10 13c7 9 21 4 14-8L54 63v-9l13 5c11 4 17-10 5-15L55 38c3-4 5-8 5-13C60 14 52 5 40 5Z" fill="#b66b39" stroke="#814526" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M11 49l5 6m48 0 5-6M21 77l8 6m22 0 8-6" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/>
+        <path d="M31 30q9 9 18 0" fill="none" stroke="#fff4dc" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="33" cy="23" r="2.6" fill="#38231a"/><circle cx="47" cy="23" r="2.6" fill="#38231a"/>
+        <path d="m40 42-10-5v12l10-5 10 5V37z" fill="#e8485a" stroke="#fff4dc" stroke-width="1.3"/>
+        <circle cx="40" cy="55" r="3.6" fill="#f9cd63"/><circle cx="40" cy="65" r="3.6" fill="#66b887"/>
+      </symbol>
+      <symbol id="cc-reindeer" viewBox="0 0 112 90">
+        <g stroke="#694329" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 38 7 26q-5 2 2 11l9 6" fill="#a86c40"/>
+          <ellipse cx="45" cy="43" rx="29" ry="17" fill="#a86c40"/>
+          <path d="m64 44 5-20 11-7 10 12-5 20-10 7z" fill="#ad7144"/>
+          <path d="m70 24-11-8 3 13m20-11 7-8 1 12" fill="#ba8657"/>
+          <path d="M72 21 69 9 62 3m7 9 7-9m13 17 4-10 7-5m-7 5-1-7" fill="none"/>
+          <path d="M83 28q18-1 20 9l-7 7-16-3" fill="#c78d5c"/>
+          <path d="m25 53-7 14 13 9m11-20-4 14 16 10m11-25 7 12 14-1m-9-15 11 7 12-5" fill="none" stroke-width="5"/>
+          <path d="m28 76 5 2m19 2 5 2m26-16 6-1m8-12 5-2" stroke="#30251d" stroke-width="5"/>
+        </g>
+        <path d="m65 39 17 6" stroke="#e84050" stroke-width="6" stroke-linecap="round"/><circle cx="77" cy="46" r="3" fill="#ffdc73"/>
+        <circle cx="86" cy="30" r="2.2" fill="#2b231d"/><circle cx="103" cy="37" r="4.5" fill="#d44b48"/>
+      </symbol>
+      <symbol id="cc-santa-sleigh" viewBox="0 0 196 120">
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <path d="M24 91h139q22 0 24-16" fill="none" stroke="#fbd36c" stroke-width="5"/>
+          <path d="M50 76v15m91-15v15" stroke="#e8b853" stroke-width="5"/>
+          <path d="M19 54h130l27-14q10-4 12 4l-8 17-14 16H52Q30 77 19 54Z" fill="#bf3045" stroke="#f4cb67" stroke-width="3"/>
+          <path d="M26 58q39 29 137 10" fill="none" stroke="#f8d16d" stroke-width="3"/>
+          <path d="M40 50Q22 37 31 21q10-9 33 3l13 26Z" fill="#d5a14f" stroke="#8c5d31" stroke-width="2"/>
+          <rect x="42" y="28" width="28" height="26" rx="3" fill="#3a9671"/><path d="M54 28v26m-12-15h28" stroke="#ffe0a0" stroke-width="4"/>
+          <path d="M93 51q-2-20 12-26l19 1q17 4 25 24l-6 9H95Z" fill="#e53d4d" stroke="#8c2336" stroke-width="2"/>
+          <path d="M103 50h40" stroke="#fff5df" stroke-width="5"/><path d="M102 46h42" stroke="#402c2b" stroke-width="5"/><rect x="119" y="43" width="9" height="7" rx="1" fill="#f3c961"/>
+          <circle cx="116" cy="20" r="14" fill="#f7c6a2" stroke="#8c523c" stroke-width="1.2"/>
+          <path d="M103 20q-4 11 13 19 17-6 14-18-3 5-8 4l-6-3-6 3q-4 1-7-5Z" fill="#fff8e9"/>
+          <path d="M101 14q-1-18 13-12 15 3 20 13Z" fill="#d53749" stroke="#8c2336" stroke-width="1.2"/>
+          <path d="M100 14h34" stroke="#fff8e9" stroke-width="5"/><circle cx="114" cy="2" r="4" fill="#fff8e9"/>
+          <circle cx="112" cy="18" r="1.5" fill="#3b2724"/><circle cx="123" cy="18" r="1.5" fill="#3b2724"/>
+          <path d="m132 32 17 8 12-6" stroke="#e53d4d" stroke-width="9"/><path d="m156 36 7-3" stroke="#fff8e9" stroke-width="7"/><circle cx="165" cy="32" r="4" fill="#30251d"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-inner">
@@ -27,11 +71,21 @@
   <main id="main">
     <section class="hero">
       <div class="christmas-snow" aria-hidden="true"></div>
+      <div class="santa-flight-lane" aria-hidden="true">
+        <div class="santa-flight"><svg class="santa-team" viewBox="0 0 540 118" focusable="false">
+          <g fill="#ffe49c" opacity=".85"><path d="M6 40h23v2H6zm12 15h24v2H18zm-5 15h16v2H13z"/><circle cx="39" cy="24" r="2"/><circle cx="12" cy="85" r="2.5"/><circle cx="49" cy="89" r="1.5"/></g>
+          <path d="M195 50Q225 62 250 37T350 28T455 19" fill="none" stroke="#f7cc73" stroke-width="2" stroke-dasharray="3 2"/>
+          <use href="#cc-santa-sleigh" x="20" y="4" width="196" height="120"/>
+          <g class="flying-reindeer deer-one"><use href="#cc-reindeer" x="210" y="14" width="105" height="85"/></g>
+          <g class="flying-reindeer deer-two"><use href="#cc-reindeer" x="316" y="7" width="105" height="85"/></g>
+          <g class="flying-reindeer deer-three"><use href="#cc-reindeer" x="422" y="0" width="105" height="85"/></g>
+        </svg></div>
+      </div>
       <div class="hero-glow hero-glow-left" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-right" aria-hidden="true"></div>
       <div class="shell hero-grid">
         <div class="hero-content">
-          <div class="christmas-greeting"><span aria-hidden="true">🎄</span> CHRISTMAS EDITION · DECEMBER 2026 <span aria-hidden="true">✨</span></div><br>
+          <div class="christmas-greeting"><svg class="gingerbread-cookie greeting-cookie" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span aria-hidden="true">🎄</span> CHRISTMAS EDITION · DECEMBER 2026 <span aria-hidden="true">✨</span></div><br>
           <span class="eyebrow"><span class="eyebrow-dot"></span> BY STUDENTS · FOR CAMPUS</span>
           <h1>Your campus.<br><em>Your cravings.</em><br>Your call.</h1>
           <p>Campus food deserves real conversations. Discover places to eat, read student reviews and share your own experiences with <strong>Cub Critics</strong>—a Towson-centered food review platform.</p>
@@ -57,11 +111,11 @@
       </div>
       <div class="hero-bottom-line" aria-hidden="true"></div>
     </section>
-    <div class="christmas-banner"><span aria-hidden="true">❄️ 🎁</span> <strong>Merry Christmas, Tigers!</strong> Good food, great company and a little holiday magic. <span aria-hidden="true">🎁 ❄️</span></div>
+    <div class="christmas-banner"><div class="holiday-banner-inner"><svg class="gingerbread-cookie cookie-left" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span><span aria-hidden="true">❄️ 🎁</span> <strong>Merry Christmas, Tigers!</strong> Good food, great company and a little holiday magic. <span aria-hidden="true">🎁 ❄️</span></span><svg class="gingerbread-cookie cookie-right" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg></div><label class="holiday-motion-label"><input type="checkbox" id="pause-holiday-motion"> Pause holiday animations</label></div>
     <section class="intro-strip" aria-label="Site goals"><div class="shell strip-grid"><div><span class="strip-icon">01 /</span><strong>Find your next bite</strong><small>Search and discover venues</small></div><div><span class="strip-icon">02 /</span><strong>Share your experience</strong><small>Write, edit & delete your reviews</small></div><div><span class="strip-icon">03 /</span><strong>Make campus better</strong><small>Honest, constructive feedback</small></div></div></section>
     <section class="explore-section section-pad" id="explore">
       <div class="shell">
-        <div class="section-heading"><div><span class="section-kicker">THE FOOD FINDER</span><h2>Where are we <em>eating?</em></h2><p>Explore campus dining, read what other students think, and leave your own rating. From your first bite to your final verdict—this is where the conversation starts.</p></div></div>
+        <div class="section-heading"><div><span class="section-kicker">THE FOOD FINDER</span><h2>Where are we <em>eating?</em></h2><p>Explore campus dining, read what other students think, and leave your own rating. From your first bite to your final verdict—this is where the conversation starts.</p></div><div class="gingerbread-pair" aria-hidden="true"><svg class="gingerbread-cookie cookie-left" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><svg class="gingerbread-cookie cookie-right" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg></div></div>
         <div class="journey-banner" aria-label="How to use Cub Critics"><div class="journey-copy"><span class="section-kicker">YOUR NEXT GREAT BITE STARTS HERE</span><strong>Discover it. Review it. Make it better.</strong><p>Select any venue and hit <b>Write review</b> to try the whole workflow.</p></div><div class="journey-steps"><span><b>01</b> Find a venue</span><span class="journey-arrow">→</span><span><b>02</b> Read reviews</span><span class="journey-arrow">→</span><span><b>03</b> Share your take</span></div></div>
         <div class="mode-line"><span class="mode-pill" id="data-mode">Connecting to campus dining…</span><button type="button" id="my-reviews" class="my-reviews-button">★ My reviews ↗</button></div>
         <div class="explore-frame">
@@ -92,7 +146,7 @@
     </section>
     <section class="join-section" id="team"><div class="shell join-grid"><div><span class="section-kicker dark">MEET THE GLADIATORS</span><h2>Made by students.<br>For students.</h2><p>A software engineering course project at Towson University, built by the Gladiators team.</p><div class="team-names"><span>William Brown</span><span>Kolawole Ogunniyi</span><span>Ayden Gernatt</span></div></div><div class="join-mark" aria-hidden="true"><span>CC</span><small>GLADIATORS<br>×<br>TOWSON</small></div></div></section>
   </main>
-  <footer class="footer"><div class="shell footer-inner"><a class="footer-brand" href="./">cub<span>critics</span><span class="footer-star"> ★</span></a><span>Gladiators · COSC 412 · Towson University · 2026</span><a href="#main">Back to top ↑</a></div><div class="shell footer-disclaimer">Independent student course project. Not an official Towson University service. Menus, prices and hours may change; confirm details with the venue.</div><div class="shell christmas-footer-message"><span aria-hidden="true">🎄</span> Happy holidays from the Gladiators! <span aria-hidden="true">✨</span></div></footer>
+  <footer class="footer"><div class="shell footer-inner"><a class="footer-brand" href="./">cub<span>critics</span><span class="footer-star"> ★</span></a><span>Gladiators · COSC 412 · Towson University · 2026</span><a href="#main">Back to top ↑</a></div><div class="shell footer-disclaimer">Independent student course project. Not an official Towson University service. Menus, prices and hours may change; confirm details with the venue.</div><div class="shell christmas-footer-message"><svg class="gingerbread-cookie cookie-left" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span><span aria-hidden="true">🎄</span> Happy holidays from the Gladiators! <span aria-hidden="true">✨</span></span><svg class="gingerbread-cookie cookie-right" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg></div></footer>
   <dialog id="venue-dialog" class="venue-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button type="button" class="dialog-close" id="dialog-close" aria-label="Close venue details">✕</button></dialog>
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title"><button id="auth-close" type="button" class="utility-close" aria-label="Close login">✕</button><span class="auth-logo">C<span>★</span></span><span class="section-kicker">JOIN THE CONVERSATION</span><h2 id="auth-title">Welcome back, Tiger</h2><p>Sign in with your Cub Critics account to leave a real review.</p><form id="auth-form" data-mode="login"><label>Email<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label id="auth-username-wrap" hidden>Username<input id="auth-username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="tiger_foodie" /></label><label>Password<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required placeholder="Your password" /></label><label class="terms-label" id="auth-terms-wrap" hidden><input id="auth-terms" type="checkbox" /> I agree to the Cub Critics Terms of Service</label><p id="auth-error" role="alert" class="review-form-error"></p><button class="btn btn-gold" type="submit" id="auth-submit">Log in</button></form><button id="auth-switch" class="auth-switch" type="button">New here? Create an account</button></dialog>
   <dialog class="history-dialog" id="history-dialog" aria-labelledby="history-title"><button id="history-close" type="button" class="utility-close" aria-label="Close my reviews">✕</button><span class="section-kicker">YOUR CAMPUS JOURNEY</span><h2 id="history-title">My reviews</h2><p>Your ratings and feedback, all in one place.</p><div id="history-list" aria-live="polite">Loading…</div></dialog>

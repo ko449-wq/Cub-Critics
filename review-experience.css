@@ -312,3 +312,55 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 }
 @media (prefers-reduced-motion:reduce) { .christmas-lights i,.christmas-tree,.christmas-snow,.hero-content { animation:none!important; } }
 @media(max-width:580px) { .venue-card .card-art { height:165px; } .venue-card .card-body { padding:17px; } }
+
+/* Holiday character artwork: local SVG symbols, zero external dependencies. */
+.holiday-symbols { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+.christmas-edition .santa-flight-lane { position:relative; height:104px; overflow:hidden; z-index:1; pointer-events:none; }
+.santa-flight { position:absolute; left:0; top:2px; width:min(465px,80vw); transform:translateX(-110%); }
+.santa-team { width:100%; height:auto; display:block; overflow:visible; filter:drop-shadow(0 4px 5px #071b1780); }
+.christmas-edition .hero-content { padding-top:33px; }
+.gingerbread-cookie { width:43px; height:51px; flex:none; display:block; filter:drop-shadow(0 3px 2px #49271d30); pointer-events:none; }
+.greeting-cookie { width:24px; height:28px; }
+.holiday-banner-inner { display:flex; align-items:center; justify-content:center; gap:15px; }
+.holiday-banner-inner .gingerbread-cookie { width:37px; height:43px; }
+.cookie-left { transform:rotate(-13deg); }
+.cookie-right { transform:rotate(13deg); }
+.holiday-motion-label { display:inline-flex; align-items:center; gap:7px; margin-top:5px; font-size:11px; font-weight:650; cursor:pointer; color:#fff9ed; }
+.holiday-motion-label input { accent-color:#f7cf68; width:14px; height:14px; }
+.gingerbread-pair { display:flex; gap:3px; align-items:center; justify-content:center; flex:none; padding:6px 10px; }
+.gingerbread-pair .gingerbread-cookie { width:65px; height:77px; }
+.christmas-edition .christmas-footer-message { display:flex; gap:12px; justify-content:center; align-items:center; }
+.christmas-footer-message .gingerbread-cookie { width:29px; height:35px; }
+@keyframes cc-santa-cross { from { transform:translateX(-110%); } to { transform:translateX(calc(100vw + 10%)); } }
+@keyframes cc-santa-bob { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(5px) rotate(1deg); } }
+@keyframes cc-deer-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+@keyframes cc-cookie-wiggle { 0%,100% { rotate:0deg; } 50% { rotate:7deg; } }
+@media (prefers-reduced-motion:no-preference) {
+  .christmas-edition .santa-flight { animation:cc-santa-cross 19s linear infinite; animation-delay:-4s; }
+  .santa-team { animation:cc-santa-bob 2.4s ease-in-out infinite; }
+  .flying-reindeer { animation:cc-deer-bob .95s ease-in-out infinite; }
+  .deer-two { animation-delay:-.3s; }
+  .deer-three { animation-delay:-.6s; }
+  .gingerbread-cookie { animation:cc-cookie-wiggle 3s ease-in-out infinite; }
+  .gingerbread-cookie.cookie-right { animation-delay:-1.5s; }
+}
+.christmas-edition:has(#pause-holiday-motion:checked) :is(.santa-flight,.santa-team,.flying-reindeer,.gingerbread-cookie,.christmas-tree,.christmas-lights i,.christmas-snow,.hero-content) { animation-play-state:paused !important; }
+@media (prefers-reduced-motion:reduce) {
+  .christmas-edition .santa-flight { transform:none; left:auto; right:12px; }
+  .christmas-edition .santa-flight,.santa-team,.flying-reindeer,.gingerbread-cookie { animation:none !important; }
+}
+@media(max-width:800px) {
+  .christmas-edition .santa-flight-lane { height:85px; }
+  .santa-flight { width:min(380px,84vw); }
+  .christmas-edition .hero-content { padding-top:28px; }
+  .gingerbread-pair .gingerbread-cookie { width:49px; height:58px; }
+}
+@media(max-width:580px) {
+  .christmas-edition .santa-flight-lane { height:72px; }
+  .santa-flight { width:min(310px,88vw); }
+  .christmas-edition .hero-content { padding-top:16px; }
+  .holiday-banner-inner { gap:6px; }
+  .holiday-banner-inner .gingerbread-cookie { width:27px; height:32px; }
+  .gingerbread-pair { justify-content:flex-start; padding:4px 0 0; }
+  .gingerbread-pair .gingerbread-cookie { width:35px; height:41px; }
+}
