@@ -99,15 +99,15 @@ test("styles cover card components, action buttons, and responsive navigation", 
   }
 });
 
-test("Christmas flight uses a viewport-wide looping route and can be paused", () => {
+test("Christmas flight stays inside the hero and loops horizontally", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "..", "review-experience.css"), "utf8");
   assert.match(html, /class="santa-flight-lane"/);
-  assert.match(html, /class="santa-heading"/);
+  assert.match(html, /<section class="hero">[\s\S]*?class="santa-flight-lane"/);
   assert.equal((html.match(/<use href="#cc-reindeer"/g) || []).length, 3);
   assert.match(html, /id="pause-holiday-motion"/);
-  assert.match(css, /animation:cc-santa-world-route 42s ease-in-out infinite/);
-  assert.match(css, /animation:cc-santa-direction 42s steps\(1,end\) infinite/);
+  assert.match(css, /animation:cc-santa-cross 19s linear infinite/);
+  assert.doesNotMatch(css, /cc-santa-world-route|cc-santa-direction/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /animation-play-state:paused/);
 });

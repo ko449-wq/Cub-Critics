@@ -365,13 +365,7 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
   .gingerbread-pair .gingerbread-cookie { width:35px; height:41px; }
 }
 
-/* Christmas flight show: a viewport-wide route, independent of scrolling.
-   The artwork is decorative, transparent to pointer events, and pausable. */
-.christmas-edition .santa-flight-lane { position:fixed; inset:0; width:100%; height:100%; overflow:hidden; z-index:10; pointer-events:none; }
-.christmas-edition .santa-flight { --sleigh-width:clamp(190px,25vw,335px); --flight-x:calc(100vw - var(--sleigh-width) - 20px); --flight-y:max(0px,calc(100vh - 245px)); position:absolute; top:112px; left:10px; width:var(--sleigh-width); transform:translate3d(0,0,0); opacity:.94; }
-.christmas-edition .santa-heading { transform-origin:center; }
-.christmas-edition .santa-flight .santa-team { filter:drop-shadow(0 2px 3px #13281c55) drop-shadow(0 0 5px #ffdf7d66); }
-.christmas-edition .hero-content { padding-top:70px; }
+/* Additional holiday sparkle effects, independent of the hero Santa route. */
 .christmas-edition .hero-art { isolation:isolate; }
 .winter-sky { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .winter-star { position:absolute; color:#ffdf85; font-size:22px; text-shadow:0 0 16px #fcd97f; opacity:.75; }
@@ -382,38 +376,14 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 .tree-ornaments circle,.tree-presents { transform-box:fill-box; transform-origin:center; }
 .holiday-motion-float { position:fixed; bottom:12px; left:12px; z-index:13; margin:0; padding:8px 11px; border:1px solid #829782; border-radius:999px; background:#14382e; box-shadow:0 4px 16px #102d252e; color:#fff7dc; font-size:11px; }
 .holiday-motion-float:focus-within { outline:3px solid #e2b54a; outline-offset:3px; }
-.christmas-edition:has(dialog[open]) .santa-flight-lane { visibility:hidden; }
-@keyframes cc-santa-world-route {
-  0%,100% { transform:translate3d(calc(var(--flight-x) * .06),calc(var(--flight-y) * .78),0); }
-  13% { transform:translate3d(calc(var(--flight-x) * .90),calc(var(--flight-y) * .06),0); }
-  23% { transform:translate3d(calc(var(--flight-x) * .90),calc(var(--flight-y) * .80),0); }
-  37% { transform:translate3d(calc(var(--flight-x) * .08),calc(var(--flight-y) * .30),0); }
-  48% { transform:translate3d(calc(var(--flight-x) * .08),0,0); }
-  60% { transform:translate3d(calc(var(--flight-x) * .94),calc(var(--flight-y) * .76),0); }
-  72% { transform:translate3d(calc(var(--flight-x) * .45),calc(var(--flight-y) * .76),0); }
-  83% { transform:translate3d(calc(var(--flight-x) * .45),calc(var(--flight-y) * .12),0); }
-  93% { transform:translate3d(calc(var(--flight-x) * .06),calc(var(--flight-y) * .12),0); }
-}
-@keyframes cc-santa-direction {
-  0% { transform:rotate(-18deg) scaleX(1); }
-  13% { transform:rotate(24deg) scaleX(1); }
-  23% { transform:rotate(15deg) scaleX(-1); }
-  37% { transform:rotate(24deg) scaleX(-1); }
-  48% { transform:rotate(18deg) scaleX(1); }
-  60% { transform:rotate(0deg) scaleX(-1); }
-  72% { transform:rotate(25deg) scaleX(-1); }
-  83% { transform:rotate(0deg) scaleX(-1); }
-  93% { transform:rotate(24deg) scaleX(1); }
-  100% { transform:rotate(-18deg) scaleX(1); }
-}
+
+
 @keyframes cc-stardust { 0%,100% { opacity:.95; transform:translateX(0); } 50% { opacity:.3; transform:translateX(-5px); } }
 @keyframes cc-star-twinkle { 0%,100% { opacity:.3; transform:scale(.85); } 50% { opacity:1; transform:scale(1.15); } }
 @keyframes cc-comet { 0%,74% { transform:translate(0,0) rotate(-25deg); opacity:0; } 76% { opacity:.9; } 91%,100% { transform:translate(-80vw,34vh) rotate(-25deg); opacity:0; } }
 @keyframes cc-gift-hop { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-4px); } }
 @keyframes cc-tree-star { 0%,100% { transform:scale(1); opacity:.85; } 50% { transform:scale(1.12); opacity:1; } }
 @media (prefers-reduced-motion:no-preference) {
-  .christmas-edition .santa-flight { animation:cc-santa-world-route 42s ease-in-out infinite; animation-delay:-4s; }
-  .christmas-edition .santa-heading { animation:cc-santa-direction 42s steps(1,end) infinite; animation-delay:-4s; }
   .santa-stardust { animation:cc-stardust 1.1s ease-in-out infinite; }
   .winter-star { animation:cc-star-twinkle 3.2s ease-in-out infinite; }
   .winter-star:nth-child(2n) { animation-delay:-1.2s; }
@@ -427,17 +397,12 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
   .christmas-edition .venue-card .venue-brand-mark { transition:transform .25s ease; }
   .christmas-edition .venue-card:hover .venue-brand-mark { transform:translateY(-3px) scale(1.025); }
 }
-.christmas-edition:has(#pause-holiday-motion:checked) :is(.santa-heading,.santa-stardust,.winter-star,.winter-comet,.tree-star,.tree-ornaments circle,.tree-presents) { animation-play-state:paused!important; }
+.christmas-edition:has(#pause-holiday-motion:checked) :is(.santa-stardust,.winter-star,.winter-comet,.tree-star,.tree-ornaments circle,.tree-presents) { animation-play-state:paused!important; }
 @media (prefers-reduced-motion:reduce) {
-  .christmas-edition .santa-flight-lane { display:none; }
-  .christmas-edition :is(.santa-heading,.santa-stardust,.winter-star,.winter-comet,.tree-star,.tree-ornaments circle,.tree-presents) { animation:none!important; }
+  .christmas-edition :is(.santa-stardust,.winter-star,.winter-comet,.tree-star,.tree-ornaments circle,.tree-presents) { animation:none!important; }
 }
 @media(max-width:800px) {
-  .christmas-edition .santa-flight { --sleigh-width:clamp(145px,35vw,240px); top:100px; --flight-y:max(0px,calc(100vh - 215px)); }
-  .christmas-edition .hero-content { padding-top:58px; }
 }
 @media(max-width:580px) {
-  .christmas-edition .santa-flight { --sleigh-width:clamp(130px,40vw,185px); opacity:.88; top:90px; --flight-y:max(0px,calc(100vh - 190px)); }
-  .christmas-edition .hero-content { padding-top:44px; }
   .holiday-motion-float { bottom:8px; left:8px; padding:7px 9px; font-size:10px; }
 }
