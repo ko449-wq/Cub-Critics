@@ -172,3 +172,17 @@ test("snow falls across the entire viewport and the wandering elf is removed", (
   assert.match(css, /animation:cc-snow-drift 12s linear infinite/);
   assert.match(html, /id="cc-hover-elf"/);
 });
+
+test("Christmas perimeter lights stay fixed during scrolling, are decorative and pausable", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "review-experience.css"), "utf8");
+  for (const side of ["top","bottom","left","right"]) {
+    assert.match(html, new RegExp("border-lights-" + side));
+    assert.match(css, new RegExp("border-lights-" + side));
+  }
+  assert.match(css, /\.christmas-edition \.site-border-lights\s*\{\s*position:fixed/);
+  assert.match(css, /pointer-events:none/);
+  assert.match(css, /pause-holiday-motion:checked\) \.site-border-lights i \{ animation-play-state:paused/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.equal((html.match(/class="site-border-lights"/g) || []).length, 1);
+});

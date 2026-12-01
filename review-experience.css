@@ -523,3 +523,103 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 /* Viewport snowfall stays visible during scrolling, without intercepting any interaction. */
 @media(max-width:580px) { .christmas-edition > .christmas-snow { opacity:.55; } }
 @media(prefers-reduced-motion:reduce) { .christmas-edition > .christmas-snow { display:none; } }
+
+
+/* Fixed perimeter garland remains visible while scrolling without blocking the UI. */
+.christmas-edition .site-border-lights {
+  position:fixed;
+  inset:0;
+  z-index:14;
+  pointer-events:none;
+  user-select:none;
+  overflow:hidden;
+  contain:layout style;
+}
+.site-border-lights .border-light-string {
+  position:absolute;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  gap:2px;
+  pointer-events:none;
+}
+.site-border-lights .border-lights-top,
+.site-border-lights .border-lights-bottom {
+  left:0;
+  right:0;
+  height:20px;
+  flex-direction:row;
+  padding:0 10px;
+}
+.site-border-lights .border-lights-top { top:1px; }
+.site-border-lights .border-lights-bottom { bottom:1px; transform:rotate(180deg); }
+.site-border-lights .border-lights-left,
+.site-border-lights .border-lights-right {
+  top:14px;
+  bottom:14px;
+  width:20px;
+  flex-direction:column;
+  padding:4px 0;
+}
+.site-border-lights .border-lights-left { left:0; transform:rotate(90deg); }
+.site-border-lights .border-lights-right { right:0; transform:rotate(-90deg); }
+.site-border-lights .border-light-string::before {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  background:#587760;
+  box-shadow:0 0 1px #c4dcc4;
+}
+.site-border-lights .border-lights-top::before,
+.site-border-lights .border-lights-bottom::before {
+  top:3px; left:0; right:0; height:2px;
+}
+.site-border-lights .border-lights-left::before,
+.site-border-lights .border-lights-right::before {
+  top:0; bottom:0; left:3px; width:2px;
+}
+.site-border-lights i {
+  --bulb:#fc6074;
+  display:block;
+  flex:none;
+  position:relative;
+  width:9px;
+  height:13px;
+  border-radius:42% 42% 55% 55%;
+  background:var(--bulb);
+  box-shadow:0 0 5px var(--bulb),0 0 10px var(--bulb);
+  transform:rotate(-12deg);
+}
+.site-border-lights i::before {
+  content:"";
+  position:absolute;
+  left:2px;
+  top:-2px;
+  width:5px;
+  height:3px;
+  border-radius:2px;
+  background:#74927c;
+}
+.site-border-lights i:nth-child(4n+2) { --bulb:#62dca7; transform:rotate(9deg); }
+.site-border-lights i:nth-child(4n+3) { --bulb:#ffd36b; transform:rotate(-8deg); }
+.site-border-lights i:nth-child(4n+4) { --bulb:#82c8fc; transform:rotate(12deg); }
+@keyframes cc-perimeter-twinkle {
+  0%,100% { opacity:1; filter:brightness(1.05); }
+  50% { opacity:.45; filter:brightness(.65); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .site-border-lights i { animation:cc-perimeter-twinkle 2.6s ease-in-out infinite; }
+  .site-border-lights i:nth-child(3n) { animation-delay:-.7s; }
+  .site-border-lights i:nth-child(4n) { animation-delay:-1.4s; }
+  .site-border-lights i:nth-child(5n) { animation-delay:-2s; }
+}
+.christmas-edition:has(#pause-holiday-motion:checked) .site-border-lights i { animation-play-state:paused!important; }
+@media(prefers-reduced-motion:reduce) { .site-border-lights i { animation:none!important; } }
+@media(max-width:580px) {
+  .site-border-lights .border-lights-top,
+  .site-border-lights .border-lights-bottom { height:16px; padding:0 6px; }
+  .site-border-lights .border-lights-left,
+  .site-border-lights .border-lights-right { width:16px; }
+  .site-border-lights i { width:6px; height:9px; box-shadow:0 0 4px var(--bulb); }
+  .site-border-lights i::before { width:4px; left:1px; }
+}
