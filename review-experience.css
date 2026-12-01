@@ -561,8 +561,8 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
   flex-direction:column;
   padding:4px 0;
 }
-.site-border-lights .border-lights-left { left:0; transform:rotate(90deg); }
-.site-border-lights .border-lights-right { right:0; transform:rotate(-90deg); }
+.site-border-lights .border-lights-left { left:0; }
+.site-border-lights .border-lights-right { right:0; }
 .site-border-lights .border-light-string::before {
   content:"";
   position:absolute;
