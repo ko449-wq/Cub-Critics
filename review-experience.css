@@ -503,3 +503,20 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 .christmas-edition:has(#pause-holiday-motion:checked) :is(.holiday-edge-scenes,.holiday-particle-layer) { display:none!important; }
 @media(prefers-reduced-motion:reduce) { .holiday-edge-scenes,.holiday-particle-layer { display:none!important; } }
 @media(max-width:580px) { .welcome-inner { padding:22px 20px 17px; } .welcome-art { height:155px; } .welcome-tiger { width:108px; height:126px; left:46px; } .holiday-snow-globe { top:52px; right:1px; transform:scale(.8); } .holiday-edge-scenes { display:none; } }
+
+/* The selected restaurant is available immediately; the gift reveal is decoration only. */
+.mystery-opening-gift { position:absolute; inset:0; z-index:4; display:grid; place-items:center; pointer-events:none; overflow:hidden; background:radial-gradient(circle,#f9df9d,#eac46d); }
+.mystery-box-base,.mystery-box-lid { position:absolute; left:50%; background:linear-gradient(90deg,#c73247 0 43%,#ffe08b 43% 57%,#c73247 57%); border:2px solid #8e2639; border-radius:5px; }
+.mystery-box-base { width:76px; height:52px; top:calc(50% - 8px); transform:translateX(-50%); }
+.mystery-box-lid { width:86px; height:18px; top:calc(50% - 18px); transform:translateX(-50%); z-index:1; }
+.mystery-box-sparkle { position:absolute; top:15%; color:#fff9dc; font-size:36px; text-shadow:0 0 13px #b77b16; opacity:0; }
+@keyframes cc-mystery-curtain { 0%,48% { opacity:1; } 100% { opacity:0; } }
+@keyframes cc-mystery-lid { 0%,18% { transform:translateX(-50%); } 70%,100% { transform:translate(-95%,-50px) rotate(-30deg); } }
+@keyframes cc-mystery-sparkle { 0%,20% { opacity:0; transform:scale(.3); } 55% { opacity:1; transform:scale(1.4); } 100% { opacity:0; transform:scale(1.8); } }
+@media(prefers-reduced-motion:no-preference) {
+  .mystery-opening-gift { animation:cc-mystery-curtain .8s ease-out both; }
+  .mystery-box-lid { animation:cc-mystery-lid .7s ease-out both; }
+  .mystery-box-sparkle { animation:cc-mystery-sparkle .8s ease-out both; }
+}
+.christmas-edition:has(#pause-holiday-motion:checked) .mystery-opening-gift { display:none!important; }
+@media(prefers-reduced-motion:reduce) { .mystery-opening-gift { display:none!important; } }

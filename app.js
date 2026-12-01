@@ -422,7 +422,18 @@ function init() {
       '<div class="dialog-heading-row"><button class="dialog-save' + (isSaved ? ' is-saved' : '') + '" data-save="' + venue.id + '" type="button" aria-pressed="' + isSaved + '">' + (isSaved ? '♥ Saved' : '♡ Save venue') + '</button></div></div>';
     dialog.classList.toggle("holiday-mystery-reveal", mystery && holidayMotionEnabled());
     if (!dialog.open) dialog.showModal();
-    if (mystery) holidayBurst("mystery", $("dialog-title"));
+    if (mystery && holidayMotionEnabled()) {
+      const artwork = dialog.querySelector('.dialog-art');
+      if (artwork) {
+        const gift = document.createElement('div');
+        gift.className = 'mystery-opening-gift';
+        gift.setAttribute('aria-hidden', 'true');
+        gift.innerHTML = '<span class="mystery-box-lid"></span><span class="mystery-box-base"></span><span class="mystery-box-sparkle">✦</span>';
+        artwork.appendChild(gift);
+        window.setTimeout(() => gift.remove(), 850);
+      }
+      holidayBurst("mystery", $("dialog-title"));
+    }
     $("dialog-close").focus({ preventScroll: true });
     dialog.scrollTop = 0;
     if (window.CubReviewExperience) window.CubReviewExperience.show(venue, tab);

@@ -408,7 +408,7 @@
     try {
       if (editing) await api('/reviews/' + editing.id, { method: 'PATCH', body: JSON.stringify({ rating: selectedRating, body }) });
       else await api('/venues/' + venue.id + '/reviews', { method: 'POST', body: JSON.stringify({ rating: selectedRating, body }) });
-      message(editing ? 'Your review was updated.' : 'Your review was submitted!');
+      message(editing ? 'Your review was updated.' : 'Thanks, Tiger! Your review was published.');
       if (!editing) root.dispatchEvent(new CustomEvent('cub:holiday-review'));
       await loadReviews();
       onDataChanged();
