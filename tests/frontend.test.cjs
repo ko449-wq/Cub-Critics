@@ -111,3 +111,15 @@ test("Christmas flight stays inside the hero and loops horizontally", () => {
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /animation-play-state:paused/);
 });
+
+test("gingerbread greetings fit above or below buttons and stay inside the viewport", () => {
+  const { gingerbreadPosition } = require("../app.js");
+  assert.deepEqual(gingerbreadPosition({left:100,width:100,top:160,bottom:200},800,600), {left:94,top:72,above:true});
+  assert.deepEqual(gingerbreadPosition({left:0,width:40,top:10,bottom:40},320,600), {left:8,top:48,above:false});
+  assert.equal(gingerbreadPosition({left:310,width:20,top:100,bottom:140},320,600).left,200);
+  const script = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "review-experience.css"), "utf8");
+  assert.match(script, /initGingerbreadGreetings\(\);/);
+  assert.match(script, /pointerover/);
+  assert.match(css, /cc-cookie-pop/);
+});

@@ -406,3 +406,25 @@ body.christmas-edition .site-header { background:#102f26; border-bottom:1px soli
 @media(max-width:580px) {
   .holiday-motion-float { bottom:8px; left:8px; padding:7px 9px; font-size:10px; }
 }
+
+/* Friendly hover surprise: one reusable, click-through mascot for all actions. */
+.christmas-edition .gingerbread-hover {
+  position:fixed; inset:auto; margin:0; padding:0; border:0; background:transparent;
+  width:112px; height:80px; overflow:visible; z-index:10001;
+  pointer-events:none !important; user-select:none; color:#4d2b20;
+}
+.gingerbread-hover[hidden] { display:none !important; }
+.gingerbread-hover::backdrop { background:transparent; pointer-events:none; }
+.gingerbread-hover-cookie { position:absolute; width:54px; height:64px; bottom:0; left:10px; transform-origin:50% 85%; filter:drop-shadow(0 3px 3px #49271d44); }
+.gingerbread-hi { position:absolute; top:2px; left:48px; white-space:nowrap; padding:6px 9px; background:#fffaf1; border:2px solid #a52238; border-radius:13px 13px 13px 3px; font:800 13px/1.2 'Outfit',system-ui,sans-serif; color:#9a263a; box-shadow:0 3px 7px #30241b22; }
+.gingerbread-hi span { color:#b17a21; font-size:11px; }
+.gingerbread-hover.is-below .gingerbread-hover-cookie { top:10px; bottom:auto; }
+@keyframes cc-cookie-pop { 0% { opacity:0; transform:translateY(12px) scale(.6) rotate(-12deg); } 65% { opacity:1; transform:translateY(-3px) scale(1.08) rotate(8deg); } 100% { opacity:1; transform:translateY(0) scale(1) rotate(0); } }
+@keyframes cc-cookie-hello { 0%,100% { transform:rotate(-5deg); } 50% { transform:rotate(7deg); } }
+@media(prefers-reduced-motion:no-preference) {
+  .gingerbread-hover.is-visible { animation:cc-cookie-pop .27s ease-out both; }
+  .gingerbread-hover.is-visible .gingerbread-hover-cookie { animation:cc-cookie-hello .7s ease-in-out infinite; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gingerbread-hover,.gingerbread-hover-cookie { animation:none!important; }
+}

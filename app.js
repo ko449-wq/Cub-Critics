@@ -149,10 +149,71 @@ function loadSaved() {
   }
 }
 
+
+/* A single decorative helper follows hovered controls, including dynamically
+   rendered cards and modal buttons. It never intercepts clicks or focus. */
+function gingerbreadPosition(rect, viewportWidth, viewportHeight, width = 112, height = 80) {
+  const gap = 8;
+  const left = Math.max(gap, Math.min(rect.left + rect.width / 2 - width / 2, viewportWidth - width - gap));
+  const above = rect.top >= height + gap * 2;
+  const top = above ? rect.top - height - gap : Math.min(rect.bottom + gap, viewportHeight - height - gap);
+  return { left, top: Math.max(gap, top), above };
+}
+function initGingerbreadGreetings() {
+  if (!document.body.classList.contains('christmas-edition')) return;
+  const selector = 'button:not(:disabled), a.btn, a.header-cta, [role="button"]:not([aria-disabled="true"]), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)';
+  const pause = document.getElementById('pause-holiday-motion');
+  const mascot = document.createElement('div');
+  mascot.className = 'gingerbread-hover';
+  mascot.setAttribute('aria-hidden', 'true');
+  mascot.hidden = true;
+  const supportsPopover = typeof mascot.showPopover === 'function';
+  if (supportsPopover) mascot.setAttribute('popover', 'manual');
+  mascot.innerHTML = '<svg class="gingerbread-hover-cookie" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span class="gingerbread-hi">Hi! <span>✦</span></span>';
+  document.body.appendChild(mascot);
+  let active = null;
+  function hide() {
+    active = null;
+    if (supportsPopover && mascot.matches(':popover-open')) mascot.hidePopover();
+    mascot.hidden = true;
+    mascot.classList.remove('is-visible');
+  }
+  function show(control) {
+    if (pause?.checked || active === control || !control.isConnected) return;
+    hide();
+    active = control;
+    // A manual popover sits above native dialogs; older browsers use a
+    // non-interactive fixed element inside the current dialog instead.
+    if (!supportsPopover) (control.closest('dialog') || document.body).appendChild(mascot);
+    const pos = gingerbreadPosition(control.getBoundingClientRect(), window.innerWidth, window.innerHeight);
+    mascot.style.left = pos.left + 'px';
+    mascot.style.top = pos.top + 'px';
+    mascot.classList.toggle('is-below', !pos.above);
+    mascot.hidden = false;
+    if (supportsPopover) mascot.showPopover();
+    mascot.classList.add('is-visible');
+  }
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    const control = event.target.closest?.(selector);
+    if (control && !control.contains(event.relatedTarget)) show(control);
+  });
+  document.addEventListener('pointerout', event => {
+    if (active && active.contains(event.target) && !active.contains(event.relatedTarget)) hide();
+  });
+  // A new card render, click, scroll or resize must not leave a stale mascot.
+  document.addEventListener('click', hide, true);
+  document.addEventListener('scroll', hide, { capture: true, passive: true });
+  window.addEventListener('resize', hide);
+  window.addEventListener('blur', hide);
+  pause?.addEventListener('change', hide);
+}
+
 function init() {
   const $ = id => document.getElementById(id);
   const grid = $("venue-grid");
   if (!grid) return;
+  initGingerbreadGreetings();
   // Capture image load events before rendering; failed images stay transparent.
   document.addEventListener('load', event => {
     if (event.target.classList?.contains('venue-brand-logo') && event.target.naturalWidth > 0) {
@@ -383,5 +444,5 @@ if (typeof document !== "undefined") {
   else init();
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork };
+  module.exports = { sampleVenues, filterVenues, initialFilters, escapeHtml, getVenueBrand, venueArtwork, gingerbreadPosition };
 }
