@@ -7,7 +7,7 @@ const { sequelize, User } = require('../models');
 const { ROLE } = require('../constants/roles');
 const { USER_STATUS } = require('../constants/statuses');
 const { LOGIN_MAX_FAILURES, LOGIN_LOCK_MINUTES } = require('../constants/limits');
-const { PASSWORD_MAX_BYTES } = require('../constants/auth');
+const { PASSWORD_MAX_BYTES, accountEmailAllowed, STUDENT_EMAIL_MESSAGE } = require('../constants/auth');
 const audit = require('./auditService');
 const {
   UnauthorizedError,
@@ -30,6 +30,9 @@ async function isUsernameTaken(username) {
 // A new account is ALWAYS a student, whatever the request says (administrators are
 // created directly in the database: A#6, SC#14).
 async function register({ email, username, password, ip }) {
+  if (!accountEmailAllowed(email, config)) {
+    throw new ValidationError(undefined, [{ field: 'email', message: STUDENT_EMAIL_MESSAGE }]);
+  }
   const passwordHash = await bcrypt.hash(password, config.bcryptRounds);
 
   let user;
@@ -135,6 +138,10 @@ async function reserveLoginAttempt(userId) {
 }
 
 async function login({ email, password, ip }) {
+  if (!accountEmailAllowed(email, config)) {
+    await burnPasswordCheck(password);
+    throw invalidCredentials();
+  }
   const user = await User.scope('withPassword').findOne({ where: lowerEq('email', email) });
 
   // Unknown email or deactivated account: same answer as a wrong password (FR#5).

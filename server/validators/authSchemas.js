@@ -9,6 +9,8 @@ const {
   USERNAME_PATTERN,
   RESERVED_USERNAMES,
   PASSWORD_MAX_BYTES,
+  STUDENT_EMAIL_MESSAGE,
+  accountEmailAllowed,
 } = require('../constants/auth');
 const { PASSWORD_MIN_LENGTH } = require('../constants/limits');
 const authService = require('../services/authService');
@@ -19,14 +21,8 @@ const text = (label) =>
       issue.input === undefined ? `${label} is required` : `${label} must be text`,
   });
 
-// TBD-1: when ALLOWED_EMAIL_DOMAINS is set, only those domains (and their subdomains) may register.
-function emailDomainAllowed(email) {
-  if (config.allowedEmailDomains.length === 0) return true;
-  const domain = email.slice(email.lastIndexOf('@') + 1);
-  return config.allowedEmailDomains.some((d) => domain === d || domain.endsWith(`.${d}`));
-}
-const domainMessage = () =>
-  `Please use an email address from: ${config.allowedEmailDomains.join(', ')}`;
+// Exact campus student domain; the deployment cannot broaden this rule.
+const emailDomainAllowed = (email) => accountEmailAllowed(email, config);
 
 const registerSchema = z.object({
   email: text('Email')
@@ -35,7 +31,7 @@ const registerSchema = z.object({
     .min(1, 'Email is required')
     .max(254, 'Email is too long')
     .pipe(z.email('Enter a valid email address'))
-    .refine(emailDomainAllowed, { error: domainMessage })
+    .refine(emailDomainAllowed, { error: STUDENT_EMAIL_MESSAGE })
     .refine(async (email) => !(await authService.isEmailTaken(email)), {
       error: 'That email address is already registered',
     }),

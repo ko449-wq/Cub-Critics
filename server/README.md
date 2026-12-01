@@ -252,3 +252,7 @@ router.put(
   so nobody can log in.
 - The frontend and API should share a site (same domain, or sibling subdomains of one domain).
   If they end up on different sites, set `COOKIE_SAMESITE=none`, and add CSRF protection first.
+
+### Student account eligibility
+
+Public registration, login, and existing authenticated sessions require an exact `@students.towson.edu` address, including seeded administrator accounts. Other domains and subdomains are not accepted; `ALLOWED_EMAIL_DOMAINS` cannot broaden this in a deployed environment. Domain matching is case-insensitive. Accounts with other emails are not deleted, but cannot authenticate. Ensure the administrator has an eligible address before deployment. This is a domain-format restriction, not proof of email ownership; the application does not currently send email verification codes or use Towson SSO. Use a separate Cub Critics password, not your university password.

@@ -1,10 +1,10 @@
-// TBD-1: registration limited to certain email domains via ALLOWED_EMAIL_DOMAINS.
-process.env.ALLOWED_EMAIL_DOMAINS = 'towson.edu';
+// Public account access requires exactly the Towson student domain.
+process.env.ALLOWED_EMAIL_DOMAINS = 'students.towson.edu';
 
 const request = require('supertest');
 const app = require('../../app');
 const { User } = require('../../models');
-const { resetDb, closeAll, validRegistration } = require('./helpers');
+const { resetDb, closeAll, validRegistration, createUser, getSetCookie } = require('./helpers');
 
 beforeEach(resetDb);
 afterAll(closeAll);
@@ -12,27 +12,50 @@ afterAll(closeAll);
 const register = (email, username) =>
   request(app).post('/api/auth/register').send(validRegistration({ email, username }));
 
-describe('ALLOWED_EMAIL_DOMAINS=towson.edu', () => {
+describe('Towson student accounts', () => {
   test.each([
-    ['a.student@towson.edu', 'ok_one'],
-    ['b.student@students.towson.edu', 'ok_two'],
-    ['C.STUDENT@TOWSON.EDU', 'ok_three'],
-  ])('accepts %s', async (email, username) => {
+    ['a.student@students.towson.edu', 'ok_one'],
+    ['B.STUDENT@STUDENTS.TOWSON.EDU', 'ok_two'],
+  ])('accepts %s and permits login', async (email, username) => {
     const res = await register(email, username);
     expect(res.status).toBe(201);
+    const login = await request(app).post('/api/auth/login').send({ email, password: 'Passw0rd1' });
+    expect(login.status).toBe(200);
   });
 
   test.each([
-    ['someone@gmail.com'],
-    ['someone@eviltowson.edu'],
-    ['someone@towson.edu.evil.com'],
-    ['someone@towson.com'],
-    ['towson.edu@gmail.com'],
-  ])('rejects %s with a message naming the allowed domain', async (email) => {
+    'someone@gmail.com',
+    'someone@towson.edu',
+    'someone@evilstudents.towson.edu',
+    'someone@students.towson.edu.evil.com',
+    'someone@sub.students.towson.edu',
+    'someone@towson.com',
+    'students.towson.edu@gmail.com',
+  ])('rejects registration with %s', async (email) => {
     const res = await register(email, 'blocked_user');
     expect(res.status).toBe(400);
-    const detail = res.body.error.details.find((d) => d.field === 'email');
-    expect(detail.message).toBe('Please use an email address from: towson.edu');
+    expect(res.body.error.details.find((d) => d.field === 'email').message).toMatch(/students\.towson\.edu/);
     expect(await User.count()).toBe(0);
+  });
+
+  test.each(['existing@gmail.com', 'staff@towson.edu', 'user@sub.students.towson.edu'])(
+    'blocks login to existing nonstudent-domain account %s even with its correct password',
+    async (email) => {
+      const { password } = await createUser({ email });
+      const res = await request(app).post('/api/auth/login').send({ email, password });
+      expect(res.status).toBe(401);
+      expect(getSetCookie(res)).toBeUndefined();
+    }
+  );
+
+  test('invalidates a session if the account email no longer matches', async () => {
+    const agent = request.agent(app);
+    const email = 'student@students.towson.edu';
+    const { user, password } = await createUser({ email });
+    expect((await agent.post('/api/auth/login').send({ email, password })).status).toBe(200);
+    await user.update({ email: 'old@gmail.com' });
+    const result = await agent.get('/api/auth/me');
+    expect(result.status).toBe(200);
+    expect(result.body.user).toBeNull();
   });
 });

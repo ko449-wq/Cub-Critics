@@ -25,6 +25,19 @@ const RESERVED_USERNAMES = Object.freeze([
 const PASSWORD_MAX_BYTES = 72;
 
 const SESSION_COOKIE_NAME = 'cubcritics.sid';
+const STUDENT_EMAIL_DOMAIN = 'students.towson.edu';
+const STUDENT_EMAIL_MESSAGE = 'Use your Towson student email (username@students.towson.edu).';
+
+function isTowsonStudentEmail(email) {
+  return typeof email === 'string' && /^[^\s@]+@students\.towson\.edu$/i.test(email.trim());
+}
+
+// Only the isolated legacy test suite may use its non-campus fixtures.
+// All actual deployments enforce the exact student domain regardless of env allowlists.
+function accountEmailAllowed(email, config) {
+  if (config.isTest && config.allowedEmailDomains.length === 0) return true;
+  return isTowsonStudentEmail(email);
+}
 
 module.exports = {
   USERNAME_MIN,
@@ -33,4 +46,8 @@ module.exports = {
   RESERVED_USERNAMES,
   PASSWORD_MAX_BYTES,
   SESSION_COOKIE_NAME,
+  STUDENT_EMAIL_DOMAIN,
+  STUDENT_EMAIL_MESSAGE,
+  isTowsonStudentEmail,
+  accountEmailAllowed,
 };

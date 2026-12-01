@@ -439,6 +439,11 @@
     if (registration) { body.username = $('auth-username').value.trim(); body.acceptTerms = $('auth-terms').checked; }
     const error = $('auth-error');
     error.textContent = '';
+    if (!/^[^\s@]+@students\.towson\.edu$/i.test(body.email)) {
+      error.textContent = 'Use your Towson student email (username@students.towson.edu).';
+      $('auth-email').focus();
+      return;
+    }
     const submit = $('auth-submit');
     submit.disabled = true;
     try {

@@ -96,8 +96,8 @@ function loadConfig(env = process.env) {
     problems.push('BCRYPT_ROUNDS must be a whole number from 4 to 15');
   }
 
-  // TBD-1: limit registration to certain email domains. Empty = any email address.
-  // Example: ALLOWED_EMAIL_DOMAINS=towson.edu (also accepts subdomains like students.towson.edu)
+  // Legacy configuration retained for compatibility and isolated test fixtures.
+  // Real account access always requires exactly students.towson.edu; this setting cannot broaden it.
   const allowedEmailDomains = (env.ALLOWED_EMAIL_DOMAINS || '')
     .split(',')
     .map((s) => s.trim().toLowerCase())

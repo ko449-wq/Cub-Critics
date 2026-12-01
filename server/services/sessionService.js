@@ -5,7 +5,8 @@ const { sequelize, User } = require('../models');
 const { ROLE } = require('../constants/roles');
 const { USER_STATUS } = require('../constants/statuses');
 const { STUDENT_IDLE_MINUTES, ADMIN_IDLE_MINUTES } = require('../constants/limits');
-const { SESSION_COOKIE_NAME } = require('../constants/auth');
+const { SESSION_COOKIE_NAME, accountEmailAllowed } = require('../constants/auth');
+const config = require('../config/env');
 const { cookieOptions } = require('../config/session');
 
 // SC#12: students are logged out after 30 idle minutes, administrators after 15.
@@ -49,7 +50,7 @@ async function getSessionUser(req, res) {
   if (!userId) return null;
 
   const user = await User.findByPk(userId);
-  if (!user || user.status !== USER_STATUS.ACTIVE) {
+  if (!user || user.status !== USER_STATUS.ACTIVE || !accountEmailAllowed(user.email, config)) {
     await endSession(req);
     if (res) res.clearCookie(SESSION_COOKIE_NAME, cookieOptions);
     return null;
