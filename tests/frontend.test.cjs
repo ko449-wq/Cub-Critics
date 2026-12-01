@@ -98,3 +98,16 @@ test("styles cover card components, action buttons, and responsive navigation", 
     assert.ok(css.includes(selector), "Missing style for " + selector);
   }
 });
+
+test("Christmas flight uses a viewport-wide looping route and can be paused", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "review-experience.css"), "utf8");
+  assert.match(html, /class="santa-flight-lane"/);
+  assert.match(html, /class="santa-heading"/);
+  assert.equal((html.match(/<use href="#cc-reindeer"/g) || []).length, 3);
+  assert.match(html, /id="pause-holiday-motion"/);
+  assert.match(css, /animation:cc-santa-world-route 42s ease-in-out infinite/);
+  assert.match(css, /animation:cc-santa-direction 42s steps\(1,end\) infinite/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /animation-play-state:paused/);
+});

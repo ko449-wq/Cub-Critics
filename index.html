@@ -68,19 +68,20 @@
     </div>
     <div class="christmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </header>
-  <main id="main">
-    <section class="hero">
-      <div class="christmas-snow" aria-hidden="true"></div>
-      <div class="santa-flight-lane" aria-hidden="true">
-        <div class="santa-flight"><svg class="santa-team" viewBox="0 0 540 118" focusable="false">
-          <g fill="#ffe49c" opacity=".85"><path d="M6 40h23v2H6zm12 15h24v2H18zm-5 15h16v2H13z"/><circle cx="39" cy="24" r="2"/><circle cx="12" cy="85" r="2.5"/><circle cx="49" cy="89" r="1.5"/></g>
+  <div class="santa-flight-lane" aria-hidden="true">
+        <div class="santa-flight"><div class="santa-heading"><svg class="santa-team" viewBox="0 0 540 118" focusable="false">
+          <g class="santa-stardust" fill="#ffe49c" opacity=".85"><path d="M6 40h23v2H6zm12 15h24v2H18zm-5 15h16v2H13z"/><circle cx="39" cy="24" r="2"/><circle cx="12" cy="85" r="2.5"/><circle cx="49" cy="89" r="1.5"/></g>
           <path d="M195 50Q225 62 250 37T350 28T455 19" fill="none" stroke="#f7cc73" stroke-width="2" stroke-dasharray="3 2"/>
           <use href="#cc-santa-sleigh" x="20" y="4" width="196" height="120"/>
           <g class="flying-reindeer deer-one"><use href="#cc-reindeer" x="210" y="14" width="105" height="85"/></g>
           <g class="flying-reindeer deer-two"><use href="#cc-reindeer" x="316" y="7" width="105" height="85"/></g>
           <g class="flying-reindeer deer-three"><use href="#cc-reindeer" x="422" y="0" width="105" height="85"/></g>
-        </svg></div>
+        </svg></div></div>
       </div>
+  <main id="main">
+    <section class="hero">
+      <div class="christmas-snow" aria-hidden="true"></div>
+      <div class="winter-sky" aria-hidden="true"><span class="winter-star star-1">✦</span><span class="winter-star star-2">✦</span><span class="winter-star star-3">✦</span><span class="winter-star star-4">✦</span><span class="winter-star star-5">✦</span><span class="winter-star star-6">✦</span><span class="winter-star star-7">✦</span><span class="winter-star star-8">✦</span><span class="winter-comet"></span></div>
       <div class="hero-glow hero-glow-left" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-right" aria-hidden="true"></div>
       <div class="shell hero-grid">
@@ -100,9 +101,9 @@
               <path d="M109 183h22v31h-22z" fill="#a86e42"/>
               <path d="M120 31 71 97h23l-48 59h28l-46 40h184l-46-40h28l-48-59h23z" fill="url(#cc-tree-green)" stroke="#96d8a0" stroke-width="2" stroke-linejoin="round"/>
               <path d="M83 89q45 32 79 14M65 137q59 40 117 7M43 179q76 25 146-3" fill="none" stroke="#f7d170" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3 7"/>
-              <path d="m120 6 6 13 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="#ffe382" stroke="#fff4c0" stroke-width="1.5"/>
-              <g stroke="#fff" stroke-opacity=".65" stroke-width="1.2"><circle cx="113" cy="75" r="7" fill="#ff647a"/><circle cx="132" cy="101" r="8" fill="#72b9fa"/><circle cx="91" cy="121" r="8" fill="#ffce69"/><circle cx="150" cy="139" r="9" fill="#ff657a"/><circle cx="113" cy="158" r="7" fill="#b6a0ff"/><circle cx="68" cy="176" r="8" fill="#78d9f9"/><circle cx="166" cy="178" r="7" fill="#f9cc65"/><circle cx="139" cy="188" r="6" fill="#ff86ab"/></g>
-              <g><rect x="23" y="192" width="40" height="26" rx="3" fill="#d83c54"/><path d="M40 192h7v26h-7zM23 200h40v6H23z" fill="#ffe099"/><path d="M43 192c-24-18-18-28 0-4 17-24 24-14 0 4" fill="none" stroke="#ffe099" stroke-width="3"/><rect x="175" y="187" width="43" height="31" rx="3" fill="#7dbcf3"/><path d="M193 187h7v31h-7zM175 197h43v6h-43z" fill="#fff1bd"/><path d="M197 187c-22-17-17-27 0-4 17-22 23-13 0 4" fill="none" stroke="#fff1bd" stroke-width="3"/><rect x="148" y="204" width="28" height="15" rx="2" fill="#f7cc67"/><path d="M160 204h4v15h-4z" fill="#b83c50"/></g>
+              <path class="tree-star" d="m120 6 6 13 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="#ffe382" stroke="#fff4c0" stroke-width="1.5"/>
+              <g class="tree-ornaments" stroke="#fff" stroke-opacity=".65" stroke-width="1.2"><circle cx="113" cy="75" r="7" fill="#ff647a"/><circle cx="132" cy="101" r="8" fill="#72b9fa"/><circle cx="91" cy="121" r="8" fill="#ffce69"/><circle cx="150" cy="139" r="9" fill="#ff657a"/><circle cx="113" cy="158" r="7" fill="#b6a0ff"/><circle cx="68" cy="176" r="8" fill="#78d9f9"/><circle cx="166" cy="178" r="7" fill="#f9cc65"/><circle cx="139" cy="188" r="6" fill="#ff86ab"/></g>
+              <g class="tree-presents"><rect x="23" y="192" width="40" height="26" rx="3" fill="#d83c54"/><path d="M40 192h7v26h-7zM23 200h40v6H23z" fill="#ffe099"/><path d="M43 192c-24-18-18-28 0-4 17-24 24-14 0 4" fill="none" stroke="#ffe099" stroke-width="3"/><rect x="175" y="187" width="43" height="31" rx="3" fill="#7dbcf3"/><path d="M193 187h7v31h-7zM175 197h43v6h-43z" fill="#fff1bd"/><path d="M197 187c-22-17-17-27 0-4 17-22 23-13 0 4" fill="none" stroke="#fff1bd" stroke-width="3"/><rect x="148" y="204" width="28" height="15" rx="2" fill="#f7cc67"/><path d="M160 204h4v15h-4z" fill="#b83c50"/></g>
             </svg></div>
           <div class="art-card floating-rating"><div class="art-avatar">CC</div><div><span class="art-label">THE CAMPUS VERDICT</span><strong>Food worth talking about.</strong><span class="gold-stars">★★★★★</span></div></div>
           <div class="art-card floating-quote"><span aria-hidden="true">✦</span> Eat. Rate. Repeat.</div>
@@ -111,7 +112,7 @@
       </div>
       <div class="hero-bottom-line" aria-hidden="true"></div>
     </section>
-    <div class="christmas-banner"><div class="holiday-banner-inner"><svg class="gingerbread-cookie cookie-left" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span><span aria-hidden="true">❄️ 🎁</span> <strong>Merry Christmas, Tigers!</strong> Good food, great company and a little holiday magic. <span aria-hidden="true">🎁 ❄️</span></span><svg class="gingerbread-cookie cookie-right" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg></div><label class="holiday-motion-label"><input type="checkbox" id="pause-holiday-motion"> Pause holiday animations</label></div>
+    <div class="christmas-banner"><div class="holiday-banner-inner"><svg class="gingerbread-cookie cookie-left" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg><span><span aria-hidden="true">❄️ 🎁</span> <strong>Merry Christmas, Tigers!</strong> Good food, great company and a little holiday magic. <span aria-hidden="true">🎁 ❄️</span></span><svg class="gingerbread-cookie cookie-right" viewBox="0 0 80 94" aria-hidden="true" focusable="false"><use href="#cc-gingerbread"></use></svg></div></div>
     <section class="intro-strip" aria-label="Site goals"><div class="shell strip-grid"><div><span class="strip-icon">01 /</span><strong>Find your next bite</strong><small>Search and discover venues</small></div><div><span class="strip-icon">02 /</span><strong>Share your experience</strong><small>Write, edit & delete your reviews</small></div><div><span class="strip-icon">03 /</span><strong>Make campus better</strong><small>Honest, constructive feedback</small></div></div></section>
     <section class="explore-section section-pad" id="explore">
       <div class="shell">
@@ -150,6 +151,7 @@
   <dialog id="venue-dialog" class="venue-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button type="button" class="dialog-close" id="dialog-close" aria-label="Close venue details">✕</button></dialog>
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title"><button id="auth-close" type="button" class="utility-close" aria-label="Close login">✕</button><span class="auth-logo">C<span>★</span></span><span class="section-kicker">JOIN THE CONVERSATION</span><h2 id="auth-title">Welcome back, Tiger</h2><p>Sign in with your Cub Critics account to leave a real review.</p><form id="auth-form" data-mode="login"><label>Email<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label id="auth-username-wrap" hidden>Username<input id="auth-username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="tiger_foodie" /></label><label>Password<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required placeholder="Your password" /></label><label class="terms-label" id="auth-terms-wrap" hidden><input id="auth-terms" type="checkbox" /> I agree to the Cub Critics Terms of Service</label><p id="auth-error" role="alert" class="review-form-error"></p><button class="btn btn-gold" type="submit" id="auth-submit">Log in</button></form><button id="auth-switch" class="auth-switch" type="button">New here? Create an account</button></dialog>
   <dialog class="history-dialog" id="history-dialog" aria-labelledby="history-title"><button id="history-close" type="button" class="utility-close" aria-label="Close my reviews">✕</button><span class="section-kicker">YOUR CAMPUS JOURNEY</span><h2 id="history-title">My reviews</h2><p>Your ratings and feedback, all in one place.</p><div id="history-list" aria-live="polite">Loading…</div></dialog>
+  <label class="holiday-motion-label holiday-motion-float"><input type="checkbox" id="pause-holiday-motion"> <span>Pause holiday magic</span></label>
   <p id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></p>
 </body>
 </html>
